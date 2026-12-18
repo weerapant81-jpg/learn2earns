@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     .maybeSingle();
   if (profileError) console.error("[auth/callback] profile lookup failed:", profileError.message);
   if (!profile?.full_name || !profile?.phone) {
-    return NextResponse.redirect(new URL(`/account/profile?next=${encodeURIComponent(next)}`, url.origin));
+    return NextResponse.redirect(new URL(`/account/profile/edit?next=${encodeURIComponent(next)}`, url.origin));
   }
   return NextResponse.redirect(new URL(next, url.origin));
 }
