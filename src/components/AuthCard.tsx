@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
+import { normalizeThaiPhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/client";
 import { Icon } from "./Icon";
 
@@ -33,6 +34,30 @@ function Field({
 
 const primaryButton =
   "w-full mt-gutter-xs inline-flex items-center justify-center px-gutter-lg py-3 rounded-sm bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change cursor-pointer font-label text-label-lg disabled:opacity-60";
+
+const socialBase =
+  "w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-sm border transition-colors duration-state-change cursor-pointer font-label text-label-lg disabled:opacity-60";
+const socialButton = `${socialBase} border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low`;
+const appleButton = `${socialBase} border-black bg-black text-white hover:bg-inverse-surface`;
+
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
+function AppleMark() {
+  return (
+    <svg width="16" height="18" viewBox="0 0 814 1000" aria-hidden="true" fill="currentColor">
+      <path d="M788 341c-6 4-108 62-108 190 0 149 131 201 135 203-1 3-21 72-69 142-43 62-88 124-156 124s-86-40-164-40c-77 0-104 41-166 41s-106-57-156-127C46 792 0 666 0 546c0-193 125-295 249-295 66 0 121 43 162 43 40 0 102-46 177-46 29 0 131 3 200 93zM555 160c31-37 53-88 53-139 0-7-1-14-2-20-50 2-110 34-146 76-28 32-55 83-55 135 0 8 1 16 2 18 3 1 9 2 14 2 45 0 102-30 134-72z" />
+    </svg>
+  );
+}
 
 function safeNext(value: string | null) {
   return value && value.startsWith("/") && !value.startsWith("//") ? value : null;
@@ -81,11 +106,16 @@ function AuthCardInner({
     try {
       if (mode === "register") {
         const fullName = String(form.get("full_name") ?? "").trim();
+        const phone = normalizeThaiPhone(String(form.get("phone") ?? ""));
+        if (!phone) {
+          setError("กรอกเบอร์โทรศัพท์ให้ถูกต้อง เช่น 0812345678");
+          return;
+        }
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: { full_name: fullName },
+            data: { full_name: fullName, phone },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next ?? "/#catalog")}`,
           },
         });
@@ -104,6 +134,24 @@ function AuthCardInner({
       setError(translateError(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onOAuth(provider: "google" | "apple") {
+    setError(null);
+    setNotice(null);
+    if (!isSupabaseConfigured) {
+      setNotice("โหมดตัวอย่าง: ระบบสมาชิกจะเปิดใช้งานเมื่อเชื่อมต่อ Supabase แล้ว");
+      return;
+    }
+    setBusy(true);
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next ?? "/#catalog")}` },
+    });
+    if (error) {
+      setBusy(false);
+      setError(provider === "google" ? "เข้าสู่ระบบด้วย Google ไม่สำเร็จ กรุณาลองใหม่" : "เข้าสู่ระบบด้วย Apple ไม่สำเร็จ กรุณาลองใหม่");
     }
   }
 
@@ -152,6 +200,23 @@ function AuthCardInner({
         ))}
       </div>
 
+      <div className="flex flex-col gap-gutter-sm">
+        <button type="button" disabled={busy} onClick={() => onOAuth("google")} className={socialButton}>
+          <GoogleMark />
+          {mode === "register" ? "สมัครด้วยบัญชี Google" : "เข้าสู่ระบบด้วย Google"}
+        </button>
+        <button type="button" disabled={busy} onClick={() => onOAuth("apple")} className={appleButton}>
+          <AppleMark />
+          {mode === "register" ? "สมัครด้วย Apple ID" : "เข้าสู่ระบบด้วย Apple"}
+        </button>
+      </div>
+
+      <div className="flex items-center gap-gutter-sm" aria-hidden="true">
+        <span className="flex-1 border-t border-outline-variant" />
+        <span className="font-body text-body-sm text-on-surface-variant">หรือใช้อีเมล</span>
+        <span className="flex-1 border-t border-outline-variant" />
+      </div>
+
       <form key={mode} className="flex flex-col gap-gutter-md" onSubmit={onSubmit}>
         {mode === "register" && (
           <Field
@@ -160,6 +225,18 @@ function AuthCardInner({
             type="text"
             placeholder="เช่น พิมพ์ชนก วงศ์สุวรรณ"
             autoComplete="name"
+            required
+          />
+        )}
+        {mode === "register" && (
+          <Field
+            label="เบอร์โทรศัพท์มือถือ"
+            name="phone"
+            icon="call"
+            type="tel"
+            placeholder="0812345678"
+            inputMode="tel"
+            autoComplete="tel"
             required
           />
         )}
