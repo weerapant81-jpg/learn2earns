@@ -1,13 +1,13 @@
 import type Stripe from "stripe";
-import { getCourse } from "@/lib/data";
-import { grantEnrollment } from "@/lib/enrollments";
 import { env } from "@/lib/env";
+import { fulfillCheckout, revokeForRefund } from "@/lib/fulfillment";
 import { getStripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/server";
 
 // Stripe calls this after payment. Add the endpoint in Stripe Dashboard > Developers > Webhooks:
-//   https://<your-domain>/api/stripe/webhook
-// events: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed
+//   https://learn2earns.net/api/stripe/webhook
+// events: checkout.session.completed, checkout.session.async_payment_succeeded,
+//         checkout.session.async_payment_failed, checkout.session.expired, charge.refunded
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
   if (!signature || !env.stripeWebhookSecret) {
@@ -21,16 +21,11 @@ export async function POST(request: Request) {
     return new Response("Invalid signature", { status: 400 });
   }
 
-  const session = event.data.object as Stripe.Checkout.Session;
-
   switch (event.type) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded": {
-      if (session.payment_status !== "paid") break; // PromptPay may confirm later via async_payment_succeeded
-      const userId = session.metadata?.user_id;
-      const course = getCourse(session.metadata?.course_slug ?? "");
-      if (!userId || !course) return new Response("Missing metadata", { status: 400 });
-      await grantEnrollment({ userId, course, stripeSessionId: session.id });
+      const result = await fulfillCheckout(event.data.object.id);
+      if (result === "invalid") return new Response("Missing metadata", { status: 400 });
       break;
     }
     case "checkout.session.async_payment_failed":
@@ -38,8 +33,12 @@ export async function POST(request: Request) {
       await createServiceClient()
         .from("orders")
         .update({ status: "failed" })
-        .eq("stripe_session_id", session.id)
+        .eq("stripe_session_id", event.data.object.id)
         .eq("status", "pending");
+      break;
+    }
+    case "charge.refunded": {
+      await revokeForRefund(event.data.object);
       break;
     }
   }
