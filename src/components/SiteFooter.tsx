@@ -14,6 +14,8 @@ export function SiteFooter() {
           <Link href="/#catalog" className="hover:text-on-surface">คอร์สติวสอบ</Link>
           <Link href="/#how-it-works" className="hover:text-on-surface">วิธีการชำระเงิน</Link>
           <Link href="/#contact" className="hover:text-on-surface">ติดต่อทีมงาน LINE OA</Link>
+          <Link href="/privacy" className="hover:text-on-surface">นโยบายความเป็นส่วนตัว</Link>
+          <Link href="/terms" className="hover:text-on-surface">ข้อกำหนดการใช้งาน</Link>
           <span>© 2026 Learn2earns.net</span>
         </div>
       </div>

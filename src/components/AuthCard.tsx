@@ -273,6 +273,12 @@ function AuthCardInner({
         </button>
       </form>
 
+      <p className="font-body text-body-sm text-on-surface-variant text-center -mt-gutter-sm">
+        การสมัครหรือเข้าสู่ระบบถือว่ายอมรับ{" "}
+        <a href="/terms" className="text-primary hover:underline">ข้อกำหนดการใช้งาน</a> และ{" "}
+        <a href="/privacy" className="text-primary hover:underline">นโยบายความเป็นส่วนตัว</a>
+      </p>
+
       <div className="border-t border-outline-variant pt-gutter-md text-center">
         <p className="font-body text-body-sm text-on-surface-variant">
           รองรับการเรียนผ่านคอมพิวเตอร์ iPad และมือถือ • ซิงค์ความคืบหน้าอัตโนมัติ
