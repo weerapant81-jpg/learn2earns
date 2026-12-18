@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { normalizeThaiPhone } from "@/lib/phone";
+import { saveProfile } from "@/app/actions/profile";
 import { createClient } from "@/lib/supabase/client";
 
 const inputClass =
@@ -37,17 +38,10 @@ export function ProfileForm() {
     const normalized = normalizeThaiPhone(phone);
     if (!normalized) return setError("กรอกเบอร์โทรศัพท์ให้ถูกต้อง เช่น 0812345678");
     if (!fullName.trim()) return setError("กรอกชื่อ-นามสกุล");
-    if (!isSupabaseConfigured) return setError("โหมดตัวอย่าง: ยังไม่ได้เชื่อมต่อ Supabase");
     setBusy(true);
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    const { error } = user
-      ? await supabase.from("profiles").update({ full_name: fullName.trim(), phone: normalized }).eq("id", user.id)
-      : { error: new Error("no user") };
+    const result = await saveProfile(fullName, normalized);
     setBusy(false);
-    if (error) return setError("บันทึกไม่สำเร็จ กรุณาลองใหม่");
+    if (!result.ok) return setError(result.error);
     router.push(next);
     router.refresh();
   }

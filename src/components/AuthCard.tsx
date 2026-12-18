@@ -71,7 +71,11 @@ function AuthCardFromUrl() {
   const params = useSearchParams();
   const mode = params.get("mode") === "login" ? "login" : "register";
   const next = safeNext(params.get("next"));
-  const initialError = params.get("error") === "confirm" ? "ลิงก์ยืนยันหมดอายุหรือไม่ถูกต้อง กรุณาเข้าสู่ระบบอีกครั้ง" : null;
+  const reason = params.get("reason");
+  const initialError =
+    params.get("error") === "confirm"
+      ? `เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง${reason ? ` (รายละเอียด: ${reason})` : ""}`
+      : null;
   return <AuthCardInner key={mode} initialMode={next ? "login" : mode} next={next} initialError={initialError} />;
 }
 

@@ -23,7 +23,7 @@
 ## ตั้งค่าระบบจริง (ทำครั้งเดียว)
 
 1. **Supabase**
-   - SQL Editor > วางไฟล์ `supabase/migrations/0001_init.sql` > Run แล้วตามด้วย `0002_refunds.sql` และ `0003_profile_phone.sql` ตามลำดับ
+   - SQL Editor > วางไฟล์ `supabase/setup.sql` ทั้งไฟล์ > Run (รันซ้ำได้ ไม่เสียหาย)
    - Authentication > URL Configuration: Site URL = `https://learn2earns.net`, เพิ่ม Redirect URL `https://learn2earns.net/auth/callback`
    - ถ้าเชื่อม Supabase ผ่าน Vercel integration ค่า env (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) จะถูกใส่ให้อัตโนมัติ เว็บรองรับชื่อเหล่านี้แล้ว
    - เปิดเข้าสู่ระบบด้วย Google / Apple: ดูหัวข้อ "ตั้งค่า Google และ Apple" ด้านล่าง
