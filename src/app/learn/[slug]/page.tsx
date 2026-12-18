@@ -8,7 +8,8 @@ import { Logo } from "@/components/Logo";
 import { signedEmbedUrl } from "@/lib/bunny";
 import { type Course, courses, getCourse, getLessons } from "@/lib/data";
 import { hasActiveEnrollment } from "@/lib/enrollments";
-import { isSupabaseConfigured } from "@/lib/env";
+import { isStripeConfigured, isSupabaseConfigured } from "@/lib/env";
+import { fulfillCheckout } from "@/lib/fulfillment";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "ห้องเรียนออนไลน์ — Learn2earns.net" };
@@ -31,28 +32,34 @@ export default async function ClassroomPage(props: PageProps<"/learn/[slug]">) {
 
 type Access = { demo: boolean; enrolled: boolean; learner: string };
 
-async function getAccess(course: Course): Promise<Access> {
+async function getAccess(course: Course, sessionId?: string): Promise<Access> {
   if (!isSupabaseConfigured) return { demo: true, enrolled: true, learner: "พิมพ์ชนก ว. (ตัวอย่าง)" };
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=/learn/${course.slug}`);
-  const [enrolled, profile] = await Promise.all([
+  const [alreadyEnrolled, profile] = await Promise.all([
     hasActiveEnrollment(user.id, course.slug),
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
   ]);
+  let enrolled = alreadyEnrolled;
+  // Just back from Stripe: open access now instead of waiting for the webhook.
+  if (!enrolled && sessionId && isStripeConfigured) {
+    enrolled = (await fulfillCheckout(sessionId, user.id)) === "granted";
+  }
   return { demo: false, enrolled, learner: profile.data?.full_name || user.email || "" };
 }
 
 async function Classroom({ course, searchParams }: { course: Course; searchParams: PageProps<"/learn/[slug]">["searchParams"] }) {
   const sp = await searchParams;
-  const access = await getAccess(course);
+  const sessionId = typeof sp.session_id === "string" ? sp.session_id : undefined;
+  const access = await getAccess(course, sessionId);
   const lessons = getLessons(course);
   const current = lessons[Number(sp.lesson) - 1] ?? lessons[0];
   const canWatch = access.enrolled || Boolean(current.freePreview);
   const embedUrl = canWatch && current.videoId ? signedEmbedUrl(current.videoId) : null;
-  const justPaid = sp.paid === "1" && !access.enrolled;
+  const justPaid = Boolean(sessionId) && !access.enrolled;
 
   return (
     <>
@@ -62,8 +69,8 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
           <div role="status" className="rounded bg-secondary-container text-on-secondary-container p-gutter-md flex items-center gap-gutter-sm">
             <Icon name="hourglass_top" className="text-title-lg" />
             <span className="font-body text-body-md">
-              ได้รับการชำระเงินแล้ว ระบบกำลังเปิดสิทธิ์ให้ภายในไม่กี่วินาที{" "}
-              <Link href={`/learn/${course.slug}`} className="underline font-label text-label-lg">
+              กำลังตรวจสอบการชำระเงิน หากชำระแล้วระบบจะเปิดสิทธิ์ให้ภายในไม่กี่วินาที{" "}
+              <Link href={`/learn/${course.slug}?session_id=${encodeURIComponent(sessionId ?? "")}`} className="underline font-label text-label-lg">
                 รีเฟรชหน้านี้
               </Link>
             </span>
