@@ -1,22 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { startCheckout } from "@/app/actions/checkout";
 import { type Course, formatBaht } from "@/lib/data";
+import { isSupabaseConfigured } from "@/lib/env";
+import { createClient } from "@/lib/supabase/client";
 import { Icon } from "./Icon";
 
 type Method = "promptpay" | "card";
 
 const methods: { id: Method; icon: string; title: string; detail: string }[] = [
   { id: "promptpay", icon: "qr_code_2", title: "Thai QR PromptPay", detail: "อนุมัติอัตโนมัติ เข้าเรียนได้ใน 10 วินาที" },
-  { id: "card", icon: "credit_card", title: "บัตรเครดิต / เดบิต (ผ่อน 0% ได้)", detail: "รองรับ Visa, Mastercard, JCB" },
+  { id: "card", icon: "credit_card", title: "บัตรเครดิต / เดบิต", detail: "รองรับ Visa, Mastercard, JCB" },
 ];
 
-// Demo checkout: payment is not connected yet (Omise will be wired in the next phase).
+// Before Supabase/Stripe keys are set the card runs in demo mode (no real charge).
 export function CheckoutCard({ course }: { course: Course }) {
   const [method, setMethod] = useState<Method>("promptpay");
   const [email, setEmail] = useState("");
+  const [signedIn, setSignedIn] = useState<boolean | null>(isSupabaseConfigured ? null : false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => {
+        setSignedIn(Boolean(data.user));
+        if (data.user?.email) setEmail(data.user.email);
+      });
+  }, []);
+
+  function pay() {
+    setError(null);
+    if (!isSupabaseConfigured) {
+      setSubmitted(true);
+      return;
+    }
+    startTransition(async () => {
+      const result = await startCheckout(course.slug, method);
+      if (result?.error) setError(result.error);
+    });
+  }
   const shortName = course.badge.split("•").pop()?.trim() ?? course.title;
 
   return (
@@ -47,7 +75,8 @@ export function CheckoutCard({ course }: { course: Course }) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
+              readOnly={signedIn === true}
+              placeholder={isSupabaseConfigured ? "เข้าสู่ระบบเพื่อใช้อีเมลของบัญชี" : "name@example.com"}
               className="w-full pl-10 pr-gutter-md py-2.5 rounded-sm bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -105,14 +134,31 @@ export function CheckoutCard({ course }: { course: Course }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setSubmitted(true)}
-        className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-sm bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change cursor-pointer"
-      >
-        <Icon name="lock" className="text-title-lg" />
-        <span className="font-label text-label-lg">ชำระเงินและเริ่มเรียนทันที</span>
-      </button>
+      {signedIn === false && isSupabaseConfigured ? (
+        <Link
+          href={`/login?next=/courses/${course.slug}`}
+          className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-sm bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change"
+        >
+          <Icon name="login" className="text-title-lg" />
+          <span className="font-label text-label-lg">เข้าสู่ระบบ / สมัครสมาชิกเพื่อชำระเงิน</span>
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={pay}
+          disabled={pending || signedIn === null}
+          className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-sm bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change cursor-pointer disabled:opacity-60"
+        >
+          <Icon name="lock" className="text-title-lg" />
+          <span className="font-label text-label-lg">{pending ? "กำลังไปหน้าชำระเงิน..." : "ชำระเงินและเริ่มเรียนทันที"}</span>
+        </button>
+      )}
+
+      {error && (
+        <p role="alert" className="rounded-sm bg-error-container text-on-error-container px-gutter-md py-2 font-body text-body-sm">
+          {error}
+        </p>
+      )}
 
       {submitted && (
         <div role="status" className="bg-secondary-container text-on-secondary-container rounded p-gutter-md flex items-center gap-gutter-md">

@@ -1,0 +1,17 @@
+// Central place for configuration. Every service is optional so the site still runs
+// (in demo mode) before the keys are added in Vercel.
+
+export const env = {
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  supabasePublishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+  supabaseSecretKey: process.env.SUPABASE_SECRET_KEY ?? "",
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY ?? "",
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
+  bunnyLibraryId: process.env.BUNNY_LIBRARY_ID ?? "",
+  bunnyTokenKey: process.env.BUNNY_TOKEN_KEY ?? "",
+};
+
+export const isSupabaseConfigured = Boolean(env.supabaseUrl && env.supabasePublishableKey);
+export const isStripeConfigured = Boolean(env.stripeSecretKey);
+export const isBunnyConfigured = Boolean(env.bunnyLibraryId && env.bunnyTokenKey);

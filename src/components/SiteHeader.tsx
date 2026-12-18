@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeaderAuth } from "./HeaderAuth";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
@@ -27,20 +28,7 @@ export function SiteHeader({ active }: { active?: string }) {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-gutter-sm shrink-0">
-          <Link
-            href="/login?mode=login"
-            className="inline-flex items-center justify-center px-gutter-md py-2 rounded-sm text-primary hover:bg-surface-variant transition-colors duration-state-change font-label text-label-lg"
-          >
-            เข้าสู่ระบบ
-          </Link>
-          <Link
-            href="/login"
-            className="inline-flex items-center justify-center px-gutter-md py-2 rounded-sm bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change font-label text-label-lg"
-          >
-            สมัครสมาชิก
-          </Link>
-        </div>
+        <HeaderAuth />
       </div>
     </header>
   );
