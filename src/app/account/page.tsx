@@ -3,8 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
+import { AccountShell } from "@/components/AccountShell";
 import { getCourse } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -13,16 +12,11 @@ export const metadata: Metadata = { title: "คอร์สของฉัน �
 
 export default function AccountPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-section flex flex-col gap-gutter-xl">
-        <h1 className="font-headline text-headline-lg text-on-surface">คอร์สของฉัน</h1>
-        <Suspense fallback={<p className="font-body text-body-md text-on-surface-variant">กำลังโหลด...</p>}>
-          <MyCourses />
-        </Suspense>
-      </main>
-      <SiteFooter />
-    </>
+    <AccountShell title="คอร์สของฉัน">
+      <Suspense fallback={<p className="font-body text-body-md text-on-surface-variant">กำลังโหลด...</p>}>
+        <MyCourses />
+      </Suspense>
+    </AccountShell>
   );
 }
 
@@ -58,7 +52,7 @@ async function MyCourses() {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
       {items.map((e) => {
         const course = getCourse(e.course_slug);
         if (!course) return null;
