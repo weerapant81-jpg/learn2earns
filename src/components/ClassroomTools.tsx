@@ -4,7 +4,7 @@ import { useState } from "react";
 import { sampleQuiz } from "@/lib/data";
 import { Icon } from "./Icon";
 
-export function ClassroomTools() {
+export function ClassroomTools({ title, summary }: { title: string; summary?: string }) {
   const [tab, setTab] = useState<"notes" | "quiz">("notes");
   const [picked, setPicked] = useState<number | null>(null);
   const pickedChoice = picked === null ? null : sampleQuiz.choices[picked];
@@ -41,7 +41,7 @@ export function ClassroomTools() {
         <div role="tabpanel" className="pt-gutter-md">
           <div className="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
             <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-              <h1 className="font-headline text-headline-sm text-on-surface">บทที่ 12: การคำนวณมูลค่าเงินตามเวลา (TVM)</h1>
+              <h1 className="font-headline text-headline-sm text-on-surface">{title}</h1>
               <button
                 type="button"
                 className="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded-sm bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low cursor-pointer"
@@ -51,8 +51,7 @@ export function ClassroomTools() {
               </button>
             </div>
             <p className="font-body text-body-md text-on-surface-variant text-balance">
-              บทนี้เน้นการตั้งค่าเครื่องคิดเลขการเงินโหมด BGN vs END สำหรับเงินงวด (Annuity Due และ Ordinary Annuity)
-              รวมถึงการใช้ฟังก์ชัน CF และ NPV ในการแก้โจทย์วางแผนเกษียณ
+              {summary ?? "สรุปเนื้อหาและชีท PDF ของบทนี้จะแสดงที่นี่"}
             </p>
           </div>
         </div>

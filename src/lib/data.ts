@@ -8,6 +8,10 @@ export type Lesson = {
   title: string;
   duration: string;
   freePreview?: boolean;
+  /** Bunny Stream video ID (GUID). Leave empty until the video is uploaded. */
+  videoId?: string;
+  /** Short lesson summary shown under the video. */
+  summary?: string;
 };
 
 export type Section = {
@@ -34,6 +38,10 @@ export type Course = {
   lessonCount: number;
   benefits: string[];
   sections: Section[];
+  /** How long access lasts after purchase. */
+  accessMonths: number;
+  /** For bundles: the course slugs a purchase unlocks. */
+  includes?: string[];
 };
 
 export type Instructor = {
@@ -120,6 +128,9 @@ export const instructors: Instructor[] = [
   },
 ];
 
+const tvmSummary =
+  "บทนี้เน้นการตั้งค่าเครื่องคิดเลขการเงินโหมด BGN vs END สำหรับเงินงวด (Annuity Due และ Ordinary Annuity) รวมถึงการใช้ฟังก์ชัน CF และ NPV ในการแก้โจทย์วางแผนเกษียณ";
+
 const cfpModule1Sections: Section[] = [
   {
     title: "ส่วนที่ 1: กระบวนการวางแผนการเงินและงบส่วนบุคคล",
@@ -135,7 +146,7 @@ const cfpModule1Sections: Section[] = [
     summary: "8 บทเรียน • 9.0 ชม.",
     lessons: [
       { title: "บทที่ 4: เทคนิคกดเครื่องคิดเลขการเงิน (BA II Plus) ให้ไวในห้องสอบ", duration: "55:10" },
-      { title: "บทที่ 5: โจทย์ Annuity, Perpetuity และกระแสเงินสดไม่เท่ากัน", duration: "48:20" },
+      { title: "บทที่ 5: โจทย์ Annuity, Perpetuity และกระแสเงินสดไม่เท่ากัน", duration: "48:20", summary: tvmSummary },
     ],
   },
 ];
@@ -185,6 +196,7 @@ export const courses: Course[] = [
     lessonCount: 18,
     benefits: defaultBenefits(350),
     sections: icSections,
+    accessMonths: 12,
   },
   {
     slug: "cfp-module-1",
@@ -208,6 +220,7 @@ export const courses: Course[] = [
       "คลังข้อสอบเสมือนจริง 400 ข้อ จับเวลาเหมือนวันสอบ พร้อมเฉลยวิธีคิดทุกข้อ",
     ],
     sections: cfpModule1Sections,
+    accessMonths: 12,
   },
   {
     slug: "ic-complex-1-2",
@@ -227,6 +240,7 @@ export const courses: Course[] = [
     lessonCount: 20,
     benefits: defaultBenefits(300),
     sections: icSections,
+    accessMonths: 12,
   },
   {
     slug: "cfp-module-2-3",
@@ -246,6 +260,7 @@ export const courses: Course[] = [
     lessonCount: 28,
     benefits: defaultBenefits(420),
     sections: cfpModule1Sections,
+    accessMonths: 12,
   },
   {
     slug: "ic-all-in-one",
@@ -265,6 +280,8 @@ export const courses: Course[] = [
     lessonCount: 38,
     benefits: defaultBenefits(650),
     sections: icSections,
+    accessMonths: 12,
+    includes: ["ic-plain-p1", "ic-complex-1-2"],
   },
   {
     slug: "cfp-module-1-4-2",
@@ -284,6 +301,8 @@ export const courses: Course[] = [
     lessonCount: 90,
     benefits: defaultBenefits(1200, 2),
     sections: cfpModule1Sections,
+    accessMonths: 24,
+    includes: ["cfp-module-1", "cfp-module-2-3"],
   },
 ];
 
@@ -300,6 +319,16 @@ export function getCourse(slug: string) {
 
 export function getInstructor(id?: string) {
   return instructors.find((i) => i.id === id);
+}
+
+/** Every lesson of a course in order, numbered from 1. */
+export function getLessons(course: Course) {
+  return course.sections.flatMap((s) => s.lessons).map((lesson, i) => ({ ...lesson, number: i + 1 }));
+}
+
+/** Course slugs unlocked by buying this course (a bundle unlocks itself and its parts). */
+export function unlockedSlugs(course: Course) {
+  return [course.slug, ...(course.includes ?? [])];
 }
 
 export function formatBaht(amount: number) {
@@ -321,11 +350,3 @@ export const sampleQuiz = {
   explanation:
     'เนื่องจากเป็นการฝากเงิน "ต้นปี" ต้องตั้งค่าเครื่องคิดเลขเป็นโหมด BGN (N=20, I/Y=6, PMT=-120,000, PV=0 → CPT FV = 4,679,127 บาท)',
 };
-
-export const sampleLessons = [
-  { title: "10. อัตราส่วนทางการเงินส่วนบุคคล", meta: "38:40 นาที • เรียนจบแล้ว", state: "done" as const },
-  { title: "11. การใช้เครื่องคิดเลขการเงิน BA II Plus", meta: "55:10 นาที • เรียนจบแล้ว", state: "done" as const },
-  { title: "12. โจทย์ Annuity และกระแสเงินสด", meta: "48:20 นาที • กำลังเรียน", state: "current" as const },
-  { title: "13. การวางแผนภาษีเงินได้บุคคลธรรมดา", meta: "52:00 นาที", state: "todo" as const },
-  { title: "แบบทดสอบท้ายบท (20 ข้อ)", meta: "จับเวลา 30 นาที", state: "quiz" as const },
-];
