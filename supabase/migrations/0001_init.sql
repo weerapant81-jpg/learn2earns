@@ -1,5 +1,5 @@
 -- Learn2earns: members, orders and course access.
--- Run once in Supabase: Dashboard > SQL Editor > paste this file > Run.
+-- Safe to run more than once. Run in Supabase: Dashboard > SQL Editor > paste this file > Run.
 
 -- Learner profile (name is printed on certificates).
 create table if not exists public.profiles (
@@ -39,9 +39,13 @@ alter table public.profiles enable row level security;
 alter table public.orders enable row level security;
 alter table public.enrollments enable row level security;
 
+drop policy if exists "read own profile" on public.profiles;
 create policy "read own profile" on public.profiles for select using (auth.uid() = id);
+drop policy if exists "update own profile" on public.profiles;
 create policy "update own profile" on public.profiles for update using (auth.uid() = id);
+drop policy if exists "read own orders" on public.orders;
 create policy "read own orders" on public.orders for select using (auth.uid() = user_id);
+drop policy if exists "read own enrollments" on public.enrollments;
 create policy "read own enrollments" on public.enrollments for select using (auth.uid() = user_id);
 
 -- Create a profile automatically when someone signs up.
