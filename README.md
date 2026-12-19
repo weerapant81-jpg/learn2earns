@@ -54,6 +54,7 @@
    ถอนสิทธิ์: เปลี่ยน `true` เป็น `false`
 3. เข้า `https://learn2earns.net/admin` (หรือปุ่ม "หลังบ้าน" บนเมนู) ครั้งแรกกด "นำหลักสูตรและติวเตอร์ที่แสดงอยู่ตอนนี้เข้าฐานข้อมูล"
 4. อัปโหลดคลิปจากหน้าแก้ไขหลักสูตร: ใส่ `BUNNY_API_KEY` ใน Vercel (Bunny > Stream > library > API > API Key) แล้ว Redeploy
+   - ปุ่ม "เลือกจาก Bunny" แสดงคลิปที่มีอยู่แล้วในคลัง ถ้าใส่ `BUNNY_CDN_HOSTNAME` (Bunny > Stream > library > API > CDN Hostname เช่น `vz-xxxx.b-cdn.net`) ระบบจะเติมลิงก์ thumbnail ให้อัตโนมัติ ไม่ใส่ก็วางลิงก์ thumbnail เองได้
 
 หลักสูตรและติวเตอร์เก็บในตาราง `courses` และ `instructors` รูปเก็บใน Storage bucket `media`
 

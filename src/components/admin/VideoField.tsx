@@ -3,18 +3,21 @@
 import { type ChangeEvent, useRef, useState } from "react";
 import { Upload } from "tus-js-client";
 import { deleteLessonVideo, removeVideo, startVideoUpload } from "@/app/actions/admin";
+import type { BunnyVideo } from "@/lib/bunny";
 import { Icon } from "../Icon";
+import { BunnyPicker } from "./BunnyPicker";
 import { btnDanger, btnOutline, inputClass } from "./ui";
 
 /**
  * A lesson's clip: upload a new file straight to Bunny Stream (resumable TUS upload),
- * paste an existing Bunny video ID, or delete the old clip.
+ * pick a clip already in the Bunny library, paste a video ID, or delete the old clip.
  */
 export function VideoField({
   videoId,
   lessonTitle,
   savedSlug,
   onChange,
+  onPick,
   onSaved,
 }: {
   videoId?: string;
@@ -22,12 +25,15 @@ export function VideoField({
   /** Slug of the course as saved in the database (undefined for a new, unsaved course). */
   savedSlug?: string;
   onChange: (videoId: string) => void;
+  /** Called when a clip is picked from the Bunny library (also fills thumbnail/duration). */
+  onPick?: (video: BunnyVideo) => void;
   /** Called after a delete that already updated the saved course. */
   onSaved?: () => void;
 }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
   const uploadRef = useRef<Upload | null>(null);
 
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
@@ -99,6 +105,11 @@ export function VideoField({
           className={`${inputClass} !w-auto flex-1 min-w-48 font-mono text-mono-md`}
           disabled={busy}
         />
+        {progress === null && (
+          <button type="button" className={btnOutline} onClick={() => setPicking((p) => !p)} disabled={busy} aria-expanded={picking}>
+            <Icon name="video_library" className="text-title-md" /> เลือกจาก Bunny
+          </button>
+        )}
         {progress === null ? (
           <label className={`${btnOutline} ${busy ? "pointer-events-none opacity-60" : ""}`}>
             <Icon name="upload" className="text-title-md" />
@@ -116,6 +127,17 @@ export function VideoField({
           </button>
         )}
       </div>
+      {picking && (
+        <BunnyPicker
+          selectedId={videoId}
+          onClose={() => setPicking(false)}
+          onPick={(video) => {
+            setPicking(false);
+            onChange(video.videoId);
+            onPick?.(video);
+          }}
+        />
+      )}
       {progress !== null && (
         <div className="h-2 rounded-full bg-surface-container overflow-hidden" aria-label={`อัปโหลด ${progress}%`}>
           <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
@@ -123,7 +145,7 @@ export function VideoField({
       )}
       {error && <span className="font-body text-body-sm text-error">{error}</span>}
       <span className="font-body text-body-sm text-on-surface-variant">
-        หลังอัปโหลดเสร็จ กด “บันทึกหลักสูตร” เพื่อผูกคลิปกับบทเรียน Bunny จะใช้เวลาประมวลผลคลิปสักครู่ก่อนเล่นได้
+        เลือกคลิปที่มีอยู่แล้วใน Bunny หรืออัปโหลดใหม่ แล้วกด “บันทึกหลักสูตร” เพื่อผูกคลิปกับบทเรียน Bunny จะใช้เวลาประมวลผลคลิปสักครู่ก่อนเล่นได้
         {videoId ? " หากอัปโหลดคลิปใหม่แทน คลิปเดิมยังอยู่ใน Bunny กด ลบคลิป ก่อนถ้าต้องการลบทิ้ง" : ""}
       </span>
     </div>

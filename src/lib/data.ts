@@ -9,6 +9,8 @@ export type Lesson = {
   freePreview?: boolean;
   /** Bunny Stream video ID (GUID). Leave empty until the video is uploaded. */
   videoId?: string;
+  /** Thumbnail image URL for the clip (e.g. from Bunny). Shown before the video plays. */
+  thumbnailUrl?: string;
   /** Short lesson summary shown under the video. */
   summary?: string;
 };
