@@ -12,6 +12,19 @@ export type CheckoutResult = { error: string } | undefined;
 const allowedMethods = ["promptpay", "card"] as const;
 type Method = (typeof allowedMethods)[number];
 
+/** Square product images shown on the Stripe Checkout page (files in public/images/checkout/). */
+const checkoutImages: Record<string, string> = {
+  "ic-plain-p1": "/images/checkout/ic-plain-p1.png",
+};
+
+/** Picks the image Stripe shows next to the course: a square checkout image, else the course cover. */
+function checkoutImage(slug: string, coverUrl?: string): string[] {
+  const own = checkoutImages[slug];
+  if (own && env.siteUrl.startsWith("https://")) return [`${env.siteUrl}${own}`];
+  if (coverUrl?.startsWith("https://")) return [coverUrl];
+  return [];
+}
+
 /** Creates a Stripe Checkout session for one course and sends the learner to pay. */
 export async function startCheckout(slug: string, method: string): Promise<CheckoutResult> {
   const course = await getPublishedCourse(slug);
@@ -38,7 +51,10 @@ export async function startCheckout(slug: string, method: string): Promise<Check
         price_data: {
           currency: "thb",
           unit_amount: course.price * 100,
-          product_data: { name: course.title },
+          product_data: {
+            name: course.title,
+            images: checkoutImage(course.slug, course.coverUrl),
+          },
         },
       },
     ],
