@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { type BunnyVideo, createVideo, deleteVideo, listVideos, tusUploadCredentials } from "@/lib/bunny";
 import { CONTENT_TAG } from "@/lib/content";
-import { type Category, type Course, type Instructor, type Lesson, type Section, sampleCourses, sampleInstructors } from "@/lib/data";
+import { type Category, type Course, type CourseFile, type Instructor, type Lesson, type Section, sampleCourses, sampleInstructors } from "@/lib/data";
 import { isBunnyUploadConfigured } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/server";
 
@@ -25,12 +25,21 @@ const httpsUrl = (v: unknown) => {
     return "";
   }
 };
+/** Object paths the admin editor creates in the "course-files" bucket: <folder>/<timestamp>-<name>.pdf */
+const FILE_PATH = /^[a-z0-9-]+\/[A-Za-z0-9._-]+\.pdf$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function fail(error: unknown): ActionResult {
   const message = error instanceof Error ? error.message : String(error);
   console.error("[admin]", message);
   return { ok: false, error: message };
+}
+
+function cleanFiles(input: unknown): CourseFile[] {
+  return (Array.isArray(input) ? (input as Partial<CourseFile>[]) : [])
+    .slice(0, 50)
+    .map((f) => ({ name: str(f?.name, 200), path: str(f?.path, 300), size: Math.max(0, num(f?.size)) }))
+    .filter((f) => f.name && FILE_PATH.test(f.path));
 }
 
 /** Builds a clean Course from editor input (never trusts the shape sent by the browser). */
@@ -46,10 +55,12 @@ function cleanCourse(input: Course): Course {
         ...(l?.freePreview ? { freePreview: true } : {}),
         ...(str(l?.videoId, 64) ? { videoId: str(l?.videoId, 64) } : {}),
         ...(httpsUrl(l?.thumbnailUrl) ? { thumbnailUrl: httpsUrl(l?.thumbnailUrl) } : {}),
+        ...(cleanFiles(l?.files).length ? { files: cleanFiles(l?.files) } : {}),
         ...(str(l?.summary) ? { summary: str(l?.summary) } : {}),
       }),
     ),
   }));
+  const files = cleanFiles(input.files);
   const lessonCount = sections.reduce((n, s) => n + s.lessons.length, 0);
   const fullPrice = num(input.fullPrice);
   return {
@@ -71,6 +82,7 @@ function cleanCourse(input: Course): Course {
     lessonCount: num(input.lessonCount) > 0 ? num(input.lessonCount) : lessonCount,
     benefits: list(input.benefits),
     sections,
+    ...(files.length ? { files } : {}),
     accessMonths: Math.min(120, Math.max(1, num(input.accessMonths) || 12)),
     ...(category === "bundle" ? { includes: list(input.includes, 80).filter((s) => s !== input.slug) } : {}),
   };

@@ -11,6 +11,8 @@ export type Lesson = {
   videoId?: string;
   /** Thumbnail image URL for the clip (e.g. from Bunny). Shown before the video plays. */
   thumbnailUrl?: string;
+  /** PDF handouts for this lesson (slides, worksheets). */
+  files?: CourseFile[];
   /** Short lesson summary shown under the video. */
   summary?: string;
 };
@@ -19,6 +21,16 @@ export type Section = {
   title: string;
   summary: string;
   lessons: Lesson[];
+};
+
+/** A PDF handout stored in the private "course-files" bucket. */
+export type CourseFile = {
+  /** File name shown to learners (and used for the download). */
+  name: string;
+  /** Object path inside the "course-files" bucket. */
+  path: string;
+  /** Size in bytes. */
+  size: number;
 };
 
 export type Course = {
@@ -43,6 +55,8 @@ export type Course = {
   sections: Section[];
   /** How long access lasts after purchase. */
   accessMonths: number;
+  /** PDF handouts learners can download before they start. */
+  files?: CourseFile[];
   /** For bundles: the course slugs a purchase unlocks. */
   includes?: string[];
 };

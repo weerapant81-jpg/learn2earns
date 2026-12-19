@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { deleteCourse, saveCourse } from "@/app/actions/admin";
 import type { Course, Lesson, Section } from "@/lib/data";
 import { Icon } from "../Icon";
+import { CourseFilesField } from "./CourseFilesField";
 import { ImageUpload } from "./ImageUpload";
 import { Alert, btnDanger, btnOutline, btnPrimary, card, Field, inputClass } from "./ui";
 import { VideoField } from "./VideoField";
@@ -174,6 +175,14 @@ export function CourseEditor({
             <span className="font-label text-label-md text-on-surface">รูปปกหลักสูตร (ไม่บังคับ)</span>
             <ImageUpload value={course.coverUrl} onChange={(url) => set("coverUrl", url || undefined)} folder="courses" shape="wide" />
           </div>
+          <div className="md:col-span-2 flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-on-surface">เอกสารประกอบการเรียน (PDF)</span>
+            <CourseFilesField
+              files={course.files ?? []}
+              folder={originalSlug || course.slug || "new-course"}
+              onChange={(files) => set("files", files.length ? files : undefined)}
+            />
+          </div>
           {course.category === "bundle" && (
             <fieldset className="md:col-span-2 flex flex-col gap-gutter-xs">
               <legend className="font-label text-label-md text-on-surface mb-gutter-xs">คอร์สที่อยู่ในแพ็กเกจ (ซื้อแพ็กเกจแล้วเปิดสิทธิ์คอร์สเหล่านี้ด้วย)</legend>
@@ -303,6 +312,14 @@ export function CourseEditor({
                     // eslint-disable-next-line @next/next/no-img-element -- Bunny thumbnail preview
                     <img src={lesson.thumbnailUrl} alt="ตัวอย่าง thumbnail" className="w-40 aspect-video rounded-sm object-cover border border-outline-variant bg-surface-container" />
                   )}
+                </div>
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">PDF ประกอบบทนี้ (สไลด์ / ชีท)</span>
+                  <CourseFilesField
+                    files={lesson.files ?? []}
+                    folder={originalSlug || course.slug || "new-course"}
+                    onChange={(files) => setLesson(i, k, { files: files.length ? files : undefined })}
+                  />
                 </div>
                 <Field label="สรุปบทเรียน (แสดงใต้วิดีโอ)">
                   <textarea rows={2} value={lesson.summary ?? ""} onChange={(e) => setLesson(i, k, { summary: e.target.value || undefined })} className={inputClass} />

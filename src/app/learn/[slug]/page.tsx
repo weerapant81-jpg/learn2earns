@@ -3,17 +3,21 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ClassroomTools } from "@/components/ClassroomTools";
+import { CourseFilesCard } from "@/components/CourseFilesCard";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { signedEmbedUrl } from "@/lib/bunny";
 import { getCourse, getCourses } from "@/lib/content";
+import { signedFileLinks } from "@/lib/course-files";
 import { type Course, getLessons } from "@/lib/data";
 import { hasActiveEnrollment } from "@/lib/enrollments";
 import { isStripeConfigured, isSupabaseConfigured } from "@/lib/env";
 import { fulfillCheckout } from "@/lib/fulfillment";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "ห้องเรียนออนไลน์ — Learn2earns.net" };
+export const metadata: Metadata = {
+  title: "ห้องเรียนออนไลน์ — Learn2earns.net",
+};
 
 export async function generateStaticParams() {
   return (await getCourses()).map((c) => ({ slug: c.slug }));
@@ -49,7 +53,11 @@ async function getAccess(course: Course, sessionId?: string): Promise<Access> {
   if (!enrolled && sessionId && isStripeConfigured) {
     enrolled = (await fulfillCheckout(sessionId, user.id)) === "granted";
   }
-  return { demo: false, enrolled, learner: profile.data?.full_name || user.email || "" };
+  return {
+    demo: false,
+    enrolled,
+    learner: profile.data?.full_name || user.email || "",
+  };
 }
 
 async function Classroom({ course, searchParams }: { course: Course; searchParams: PageProps<"/learn/[slug]">["searchParams"] }) {
@@ -61,17 +69,27 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
   const canWatch = access.enrolled || Boolean(current.freePreview);
   const embedUrl = canWatch && current.videoId ? signedEmbedUrl(current.videoId) : null;
   const justPaid = Boolean(sessionId) && !access.enrolled;
+  const [files, lessonFiles] = await Promise.all([
+    access.enrolled ? signedFileLinks(course.files) : (course.files ?? []),
+    canWatch ? signedFileLinks(current.files) : [],
+  ]);
 
   return (
     <>
       <ClassroomHeader course={course} learner={access.learner} lessonInfo={`บทที่ ${current.number}/${lessons.length}`} />
       <main className="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
         {justPaid && (
-          <div role="status" className="rounded bg-secondary-container text-on-secondary-container p-gutter-md flex items-center gap-gutter-sm">
+          <div
+            role="status"
+            className="rounded bg-secondary-container text-on-secondary-container p-gutter-md flex items-center gap-gutter-sm"
+          >
             <Icon name="hourglass_top" className="text-title-lg" />
             <span className="font-body text-body-md">
               กำลังตรวจสอบการชำระเงิน หากชำระแล้วระบบจะเปิดสิทธิ์ให้ภายในไม่กี่วินาที{" "}
-              <Link href={`/learn/${course.slug}?session_id=${encodeURIComponent(sessionId ?? "")}`} className="underline font-label text-label-lg">
+              <Link
+                href={`/learn/${course.slug}?session_id=${encodeURIComponent(sessionId ?? "")}`}
+                className="underline font-label text-label-lg"
+              >
                 รีเฟรชหน้านี้
               </Link>
             </span>
@@ -80,7 +98,10 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
         {!access.enrolled && !justPaid && (
           <div className="rounded bg-warning-container text-on-warning-container p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
             <span className="font-body text-body-md">คุณยังไม่ได้ลงทะเบียนคอร์สนี้ ดูได้เฉพาะบทเรียนตัวอย่างฟรี</span>
-            <Link href={`/courses/${course.slug}`} className="px-gutter-md py-2 rounded-sm bg-primary text-on-primary font-label text-label-lg">
+            <Link
+              href={`/courses/${course.slug}`}
+              className="px-gutter-md py-2 rounded-sm bg-primary text-on-primary font-label text-label-lg"
+            >
               สมัครเรียนคอร์สนี้
             </Link>
           </div>
@@ -126,46 +147,54 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
                 </div>
               </div>
             </div>
-            {canWatch && <ClassroomTools title={current.title} summary={current.summary} />}
+            {canWatch && <ClassroomTools title={current.title} summary={current.summary} files={lessonFiles} />}
           </div>
 
-          <aside className="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
-            <div className="p-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
-              <h2 className="font-title text-title-md text-on-surface">เนื้อหาบทเรียนทั้งหมด</h2>
-              <span className="font-label text-label-md text-secondary tabular-nums">{lessons.length} บท</span>
-            </div>
-            <nav className="divide-y divide-outline-variant">
-              {lessons.map((lesson) => {
-                const isCurrent = lesson.number === current.number;
-                const locked = !access.enrolled && !lesson.freePreview;
-                const icon = locked ? "lock" : isCurrent ? "play_circle" : "radio_button_unchecked";
-                return (
-                  <Link
-                    key={lesson.number}
-                    href={`/learn/${course.slug}?lesson=${lesson.number}`}
-                    aria-current={isCurrent ? "page" : undefined}
-                    className={`w-full text-left px-gutter-md py-3 flex items-start gap-gutter-sm ${
-                      isCurrent ? "bg-surface-variant" : "hover:bg-surface-container-low"
-                    }`}
-                  >
-                    <Icon
-                      name={icon}
-                      filled={isCurrent && !locked}
-                      className={`text-title-md shrink-0 mt-0.5 ${isCurrent && !locked ? "text-primary" : "text-on-surface-variant"}`}
-                    />
-                    <div className="flex flex-col gap-0.5">
-                      <span className={isCurrent ? "font-label text-label-lg text-primary" : "font-body text-body-md text-on-surface"}>
-                        {lesson.title}
-                      </span>
-                      <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
-                        {lesson.duration} นาที{lesson.freePreview && !access.enrolled ? " • ดูฟรี" : ""}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </nav>
-          </aside>
+          <div className="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <CourseFilesCard
+              files={files}
+              locked={!access.enrolled}
+              note={access.enrolled ? "ดาวน์โหลดเก็บไว้ก่อนเริ่มเรียนได้เลย" : "ดาวน์โหลดได้หลังลงทะเบียนเรียน"}
+            />
+            <aside className="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+              <div className="p-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+                <h2 className="font-title text-title-md text-on-surface">เนื้อหาบทเรียนทั้งหมด</h2>
+                <span className="font-label text-label-md text-secondary tabular-nums">{lessons.length} บท</span>
+              </div>
+              <nav className="divide-y divide-outline-variant">
+                {lessons.map((lesson) => {
+                  const isCurrent = lesson.number === current.number;
+                  const locked = !access.enrolled && !lesson.freePreview;
+                  const icon = locked ? "lock" : isCurrent ? "play_circle" : "radio_button_unchecked";
+                  return (
+                    <Link
+                      key={lesson.number}
+                      href={`/learn/${course.slug}?lesson=${lesson.number}`}
+                      aria-current={isCurrent ? "page" : undefined}
+                      className={`w-full text-left px-gutter-md py-3 flex items-start gap-gutter-sm ${
+                        isCurrent ? "bg-surface-variant" : "hover:bg-surface-container-low"
+                      }`}
+                    >
+                      <Icon
+                        name={icon}
+                        filled={isCurrent && !locked}
+                        className={`text-title-md shrink-0 mt-0.5 ${isCurrent && !locked ? "text-primary" : "text-on-surface-variant"}`}
+                      />
+                      <div className="flex flex-col gap-0.5">
+                        <span className={isCurrent ? "font-label text-label-lg text-primary" : "font-body text-body-md text-on-surface"}>
+                          {lesson.title}
+                        </span>
+                        <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                          {lesson.duration} นาที
+                          {lesson.freePreview && !access.enrolled ? " • ดูฟรี" : ""}
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </aside>
+          </div>
         </div>
       </main>
     </>
