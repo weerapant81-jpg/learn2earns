@@ -5,7 +5,7 @@ import { Badge } from "./Badge";
 export function CourseCard({ course, compact = false }: { course: Course; compact?: boolean }) {
   const isBundle = course.category === "bundle";
   return (
-    <article className="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden flex flex-col justify-between h-full">
+    <article className="hover-card bg-surface-container-lowest border border-outline-variant rounded overflow-hidden flex flex-col justify-between h-full">
       <div className={`p-gutter-lg flex flex-col ${compact ? "gap-gutter-sm" : "gap-gutter-md"}`}>
         <div className="flex items-center justify-between gap-gutter-sm">
           <Badge tone={course.badgeTone}>{course.badge}</Badge>

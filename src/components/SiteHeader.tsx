@@ -23,7 +23,8 @@ export async function SiteHeader({ active }: { active?: string }) {
             <Link
               key={item.key}
               href={item.href}
-              className={`font-label text-label-lg transition-colors duration-state-change ${
+              aria-current={active === item.key ? "page" : undefined}
+              className={`nav-link font-label text-label-lg transition-colors duration-state-change ${
                 active === item.key ? "text-primary" : "text-on-surface-variant hover:text-on-surface"
               }`}
             >

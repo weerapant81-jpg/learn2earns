@@ -136,3 +136,113 @@
 [hidden] {
   display: none !important;
 }
+
+/* ---------- Hover interactions ---------- */
+
+/* Solid and outlined buttons lift slightly and press down on click. */
+:where(a, button, label)[class~="bg-primary"],
+:where(a, button, label)[class~="rounded-sm"][class~="border"] {
+  transition:
+    transform 180ms ease-out,
+    box-shadow 180ms ease-out,
+    background-color 180ms ease-out,
+    color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+:where(a, button, label)[class~="bg-primary"]:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -6px rgb(120 31 0 / 0.45);
+}
+:where(a, button, label)[class~="rounded-sm"][class~="border"]:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: var(--color-primary);
+  box-shadow: 0 6px 14px -8px rgb(120 31 0 / 0.35);
+}
+:where(a, button, label)[class~="bg-primary"]:not(:disabled):active,
+:where(a, button, label)[class~="rounded-sm"][class~="border"]:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+/* Icons inside buttons nudge forward. */
+:where(a, button)[class~="bg-primary"] .material-symbols-outlined {
+  transition: transform 180ms ease-out;
+}
+:where(a, button)[class~="bg-primary"]:hover .material-symbols-outlined {
+  transform: translateX(2px) scale(1.08);
+}
+
+/* Main menu: underline grows from the centre. */
+.nav-link {
+  position: relative;
+  padding-block: 6px;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  transition:
+    left 220ms ease-out,
+    right 220ms ease-out;
+}
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
+  left: 0;
+  right: 0;
+}
+
+/* Cards lift with a soft brand-tinted shadow. */
+.hover-card {
+  transition:
+    transform 220ms ease-out,
+    box-shadow 220ms ease-out,
+    border-color 220ms ease-out;
+}
+.hover-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-primary);
+  box-shadow: 0 16px 32px -16px rgb(120 31 0 / 0.35);
+}
+.hover-card .hover-card-icon {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hover-card:hover .hover-card-icon {
+  transform: scale(1.15) rotate(-6deg);
+}
+
+/* Social icons pop. */
+.social-icon {
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 180ms ease-out;
+}
+.social-icon:hover {
+  transform: translateY(-2px) scale(1.18);
+}
+
+/* Founder photo zooms gently. */
+.hero-photo img {
+  transition: transform 700ms ease-out;
+}
+.hero-photo:hover img {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+  .hover-card:hover,
+  .social-icon:hover,
+  .hero-photo:hover img,
+  :where(a, button, label):hover {
+    transform: none !important;
+  }
+}
