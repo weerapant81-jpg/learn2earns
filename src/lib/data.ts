@@ -21,6 +21,16 @@ export type Section = {
   lessons: Lesson[];
 };
 
+/** A PDF handout stored in the private "course-files" bucket. */
+export type CourseFile = {
+  /** File name shown to learners (and used for the download). */
+  name: string;
+  /** Object path inside the "course-files" bucket. */
+  path: string;
+  /** Size in bytes. */
+  size: number;
+};
+
 export type Course = {
   slug: string;
   /** Cover image URL (Supabase Storage). Optional. */
@@ -43,6 +53,8 @@ export type Course = {
   sections: Section[];
   /** How long access lasts after purchase. */
   accessMonths: number;
+  /** PDF handouts learners can download before they start. */
+  files?: CourseFile[];
   /** For bundles: the course slugs a purchase unlocks. */
   includes?: string[];
 };

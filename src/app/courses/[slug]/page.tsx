@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { CheckoutCard } from "@/components/CheckoutCard";
+import { CourseFilesCard } from "@/components/CourseFilesCard";
 import { CourseTabs } from "@/components/CourseTabs";
 import { Icon } from "@/components/Icon";
 import { BackHeader } from "@/components/SiteHeader";
@@ -14,7 +15,9 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
   const course = await getPublishedCourse(slug);
-  return { title: course ? `${course.title} — Learn2earns.net` : "ไม่พบคอร์ส — Learn2earns.net" };
+  return {
+    title: course ? `${course.title} — Learn2earns.net` : "ไม่พบคอร์ส — Learn2earns.net",
+  };
 }
 
 export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
@@ -68,6 +71,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               </div>
             </div>
             <CourseTabs course={course} />
+            <CourseFilesCard files={course.files ?? []} locked note="ผู้ลงทะเบียนดาวน์โหลดได้ในห้องเรียน" />
           </div>
 
           <aside className="lg:col-span-5 lg:sticky lg:top-24">

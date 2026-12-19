@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { deleteCourse, saveCourse } from "@/app/actions/admin";
 import type { Course, Lesson, Section } from "@/lib/data";
 import { Icon } from "../Icon";
+import { CourseFilesField } from "./CourseFilesField";
 import { ImageUpload } from "./ImageUpload";
 import { Alert, btnDanger, btnOutline, btnPrimary, card, Field, inputClass } from "./ui";
 import { VideoField } from "./VideoField";
@@ -173,6 +174,14 @@ export function CourseEditor({
           <div className="md:col-span-2 flex flex-col gap-gutter-xs">
             <span className="font-label text-label-md text-on-surface">รูปปกหลักสูตร (ไม่บังคับ)</span>
             <ImageUpload value={course.coverUrl} onChange={(url) => set("coverUrl", url || undefined)} folder="courses" shape="wide" />
+          </div>
+          <div className="md:col-span-2 flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-on-surface">เอกสารประกอบการเรียน (PDF)</span>
+            <CourseFilesField
+              files={course.files ?? []}
+              folder={originalSlug || course.slug || "new-course"}
+              onChange={(files) => set("files", files.length ? files : undefined)}
+            />
           </div>
           {course.category === "bundle" && (
             <fieldset className="md:col-span-2 flex flex-col gap-gutter-xs">

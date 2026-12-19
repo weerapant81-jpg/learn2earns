@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { type BunnyVideo, createVideo, deleteVideo, listVideos, tusUploadCredentials } from "@/lib/bunny";
 import { CONTENT_TAG } from "@/lib/content";
-import { type Category, type Course, type Instructor, type Lesson, type Section, sampleCourses, sampleInstructors } from "@/lib/data";
+import { type Category, type Course, type CourseFile, type Instructor, type Lesson, type Section, sampleCourses, sampleInstructors } from "@/lib/data";
 import { isBunnyUploadConfigured } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/server";
 
@@ -25,6 +25,8 @@ const httpsUrl = (v: unknown) => {
     return "";
   }
 };
+/** Object paths the admin editor creates in the "course-files" bucket: <folder>/<timestamp>-<name>.pdf */
+const FILE_PATH = /^[a-z0-9-]+\/[A-Za-z0-9._-]+\.pdf$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function fail(error: unknown): ActionResult {
@@ -50,6 +52,10 @@ function cleanCourse(input: Course): Course {
       }),
     ),
   }));
+  const files: CourseFile[] = (Array.isArray(input.files) ? input.files : [])
+    .slice(0, 50)
+    .map((f) => ({ name: str(f?.name, 200), path: str(f?.path, 300), size: Math.max(0, num(f?.size)) }))
+    .filter((f) => f.name && FILE_PATH.test(f.path));
   const lessonCount = sections.reduce((n, s) => n + s.lessons.length, 0);
   const fullPrice = num(input.fullPrice);
   return {
@@ -71,6 +77,7 @@ function cleanCourse(input: Course): Course {
     lessonCount: num(input.lessonCount) > 0 ? num(input.lessonCount) : lessonCount,
     benefits: list(input.benefits),
     sections,
+    ...(files.length ? { files } : {}),
     accessMonths: Math.min(120, Math.max(1, num(input.accessMonths) || 12)),
     ...(category === "bundle" ? { includes: list(input.includes, 80).filter((s) => s !== input.slug) } : {}),
   };
