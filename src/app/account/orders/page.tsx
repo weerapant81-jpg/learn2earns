@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AccountShell, card } from "@/components/AccountShell";
-import { formatBaht, getCourse } from "@/lib/data";
+import { getCourse } from "@/lib/content";
+import { formatBaht } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,6 +45,10 @@ async function Orders() {
     orders = data ?? [];
   }
 
+  const titles = new Map(
+    await Promise.all([...new Set(orders.map((o) => o.course_slug))].map(async (slug) => [slug, (await getCourse(slug))?.title ?? slug] as const)),
+  );
+
   if (orders.length === 0) {
     return (
       <div className={card}>
@@ -72,7 +77,7 @@ async function Orders() {
                 <td className="px-gutter-md py-3 whitespace-nowrap tabular-nums">
                   {new Date(o.created_at).toLocaleDateString("th-TH", { dateStyle: "medium" })}
                 </td>
-                <td className="px-gutter-md py-3">{getCourse(o.course_slug)?.title ?? o.course_slug}</td>
+                <td className="px-gutter-md py-3">{titles.get(o.course_slug) ?? o.course_slug}</td>
                 <td className="px-gutter-md py-3 whitespace-nowrap">{o.payment_method === "promptpay" ? "PromptPay" : "บัตร"}</td>
                 <td className="px-gutter-md py-3 text-right tabular-nums whitespace-nowrap">{formatBaht(o.amount_thb)}</td>
                 <td className="px-gutter-md py-3">

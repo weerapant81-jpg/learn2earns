@@ -43,6 +43,20 @@
 
 ห้ามส่ง key ทางแชทหรือ commit ลง repo
 
+## ตั้งผู้ดูแลระบบ (Admin)
+
+1. รัน `supabase/setup.sql` ใน SQL Editor (รันซ้ำได้)
+2. สมัครสมาชิกบนเว็บด้วยอีเมลที่จะใช้เป็นผู้ดูแล แล้วรันใน SQL Editor (เปลี่ยนอีเมลเป็นของจริง):
+   ```sql
+   update public.profiles set is_admin = true
+   where id = (select id from auth.users where email = 'อีเมลผู้ดูแล@example.com');
+   ```
+   ถอนสิทธิ์: เปลี่ยน `true` เป็น `false`
+3. เข้า `https://learn2earns.net/admin` (หรือปุ่ม "หลังบ้าน" บนเมนู) ครั้งแรกกด "นำหลักสูตรและติวเตอร์ที่แสดงอยู่ตอนนี้เข้าฐานข้อมูล"
+4. อัปโหลดคลิปจากหน้าแก้ไขหลักสูตร: ใส่ `BUNNY_API_KEY` ใน Vercel (Bunny > Stream > library > API > API Key) แล้ว Redeploy
+
+หลักสูตรและติวเตอร์เก็บในตาราง `courses` และ `instructors` รูปเก็บใน Storage bucket `media`
+
 ## ตั้งค่า Google และ Apple
 
 ลิงก์ Callback URL ที่ต้องใช้ทั้งสองเจ้า คัดลอกได้จาก Supabase > Authentication > Sign In / Providers > Google (หรือ Apple)

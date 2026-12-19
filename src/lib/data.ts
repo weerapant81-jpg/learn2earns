@@ -1,6 +1,5 @@
-// Sample content for the first version of the site.
-// Everything here is placeholder data to be replaced with real courses, prices and tutor details
-// (later loaded from the database).
+// Types, helpers and the sample content used before the database has courses
+// (demo mode, or a fresh Supabase project). Live content is edited in /admin and read via src/lib/content.ts.
 
 export type Category = "ic" | "cfp" | "bundle";
 
@@ -22,6 +21,8 @@ export type Section = {
 
 export type Course = {
   slug: string;
+  /** Cover image URL (Supabase Storage). Optional. */
+  coverUrl?: string;
   category: Category;
   badge: string;
   badgeTone: "success" | "status";
@@ -46,6 +47,8 @@ export type Course = {
 
 export type Instructor = {
   id: string;
+  /** Photo URL (Supabase Storage). Falls back to the initial. */
+  photoUrl?: string;
   shortName: string;
   name: string;
   displayName: string;
@@ -60,7 +63,7 @@ export type Instructor = {
   credentials: { title: string; issuer: string; icon: "verified" | "school" }[];
 };
 
-export const instructors: Instructor[] = [
+export const sampleInstructors: Instructor[] = [
   {
     id: "weerapan",
     shortName: "อ.วีระพันธ์ (CFP®)",
@@ -177,7 +180,7 @@ const defaultBenefits = (exams: number, years = 1) => [
   `คลังข้อสอบเสมือนจริง ${exams.toLocaleString("en-US")} ข้อ จับเวลาเหมือนวันสอบ พร้อมเฉลยวิธีคิดทุกข้อ`,
 ];
 
-export const courses: Course[] = [
+export const sampleCourses: Course[] = [
   {
     slug: "ic-plain-p1",
     category: "ic",
@@ -312,14 +315,6 @@ export const categoryFilters: { id: "all" | Category; label: string }[] = [
   { id: "cfp", label: "CFP" },
   { id: "bundle", label: "แพ็กเกจเหมาสอบ" },
 ];
-
-export function getCourse(slug: string) {
-  return courses.find((c) => c.slug === slug);
-}
-
-export function getInstructor(id?: string) {
-  return instructors.find((i) => i.id === id);
-}
 
 /** Every lesson of a course in order, numbered from 1. */
 export function getLessons(course: Course) {

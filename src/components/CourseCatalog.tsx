@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { type Category, categoryFilters, courses } from "@/lib/data";
+import { type Category, type Course, categoryFilters } from "@/lib/data";
 import { CourseCard } from "./CourseCard";
 
-export function CourseCatalog() {
+export function CourseCatalog({ courses }: { courses: Course[] }) {
   const [filter, setFilter] = useState<"all" | Category>("all");
   const visible = courses.filter((c) => filter === "all" || c.category === filter);
 

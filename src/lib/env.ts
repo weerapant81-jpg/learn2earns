@@ -12,8 +12,11 @@ export const env = {
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
   bunnyLibraryId: process.env.BUNNY_LIBRARY_ID ?? "",
   bunnyTokenKey: process.env.BUNNY_TOKEN_KEY ?? "",
+  /** Stream library API key (Bunny > Stream > library > API). Needed for uploading/deleting clips from /admin. */
+  bunnyApiKey: process.env.BUNNY_API_KEY ?? "",
 };
 
 export const isSupabaseConfigured = Boolean(env.supabaseUrl && env.supabasePublishableKey);
 export const isStripeConfigured = Boolean(env.stripeSecretKey);
 export const isBunnyConfigured = Boolean(env.bunnyLibraryId && env.bunnyTokenKey);
+export const isBunnyUploadConfigured = Boolean(env.bunnyLibraryId && env.bunnyApiKey);

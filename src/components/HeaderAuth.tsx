@@ -13,11 +13,17 @@ const solid =
 
 export function HeaderAuth() {
   const [signedIn, setSignedIn] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user)));
+    supabase.auth.getUser().then(async ({ data }) => {
+      setSignedIn(Boolean(data.user));
+      if (!data.user) return;
+      const { data: profile } = await supabase.from("profiles").select("is_admin").eq("id", data.user.id).maybeSingle();
+      setIsAdmin(Boolean(profile?.is_admin));
+    });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -25,6 +31,11 @@ export function HeaderAuth() {
   if (signedIn) {
     return (
       <div className="flex items-center gap-gutter-sm shrink-0">
+        {isAdmin && (
+          <Link href="/admin" className={ghost}>
+            หลังบ้าน
+          </Link>
+        )}
         <form action={signOut}>
           <button type="submit" className={ghost}>
             ออกจากระบบ

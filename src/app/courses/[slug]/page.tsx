@@ -5,23 +5,23 @@ import { CheckoutCard } from "@/components/CheckoutCard";
 import { CourseTabs } from "@/components/CourseTabs";
 import { Icon } from "@/components/Icon";
 import { BackHeader } from "@/components/SiteHeader";
-import { courses, getCourse, getInstructor } from "@/lib/data";
+import { getCourses, getInstructor, getPublishedCourse } from "@/lib/content";
 
-export function generateStaticParams() {
-  return courses.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getCourses()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const course = getCourse(slug);
+  const course = await getPublishedCourse(slug);
   return { title: course ? `${course.title} — Learn2earns.net` : "ไม่พบคอร์ส — Learn2earns.net" };
 }
 
 export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
   const { slug } = await props.params;
-  const course = getCourse(slug);
+  const course = await getPublishedCourse(slug);
   if (!course) notFound();
-  const instructor = getInstructor(course.instructorId);
+  const instructor = await getInstructor(course.instructorId);
 
   return (
     <>
@@ -48,7 +48,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               <div className="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
                 {instructor && (
                   <div className="flex items-center gap-gutter-md">
-                    <Avatar initial={instructor.initial} className="w-12 h-12 text-title-lg" />
+                    <Avatar initial={instructor.initial} photoUrl={instructor.photoUrl} className="w-12 h-12 text-title-lg" />
                     <div className="flex flex-col">
                       <span className="font-label text-label-lg text-on-surface">{instructor.name}</span>
                       <span className="font-body text-body-sm text-on-surface-variant">{instructor.role}</span>

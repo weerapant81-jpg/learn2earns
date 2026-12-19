@@ -4,7 +4,7 @@ import { CourseCatalog } from "@/components/CourseCatalog";
 import { Icon } from "@/components/Icon";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { instructors } from "@/lib/data";
+import { getCourses, getInstructors } from "@/lib/content";
 
 const metrics = [
   { value: "1,500+", label: "ข้อสอบเสมือนจริง", tone: "text-secondary" },
@@ -33,7 +33,8 @@ const steps = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const [courses, instructors] = await Promise.all([getCourses(), getInstructors()]);
   return (
     <>
       <SiteHeader active="catalog" />
@@ -103,7 +104,7 @@ export default function Home() {
           </div>
         </section>
 
-        <CourseCatalog />
+        <CourseCatalog courses={courses} />
 
         {/* 3-step flow */}
         <section id="how-it-works" className="border-y border-outline-variant bg-surface-container-low scroll-mt-16">
@@ -146,7 +147,7 @@ export default function Home() {
                 href={`/instructors/${inst.id}`}
                 className="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex items-center gap-gutter-lg hover:border-primary transition-colors duration-state-change"
               >
-                <Avatar initial={inst.initial} className="w-24 h-24 text-headline-lg" />
+                <Avatar initial={inst.initial} photoUrl={inst.photoUrl} className="w-24 h-24 text-headline-lg" />
                 <div className="flex flex-col gap-gutter-xs">
                   <span className={`font-label text-label-md ${inst.headlineTone === "secondary" ? "text-secondary" : "text-primary"}`}>
                     {inst.headline}

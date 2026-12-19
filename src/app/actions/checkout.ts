@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getCourse } from "@/lib/data";
+import { getPublishedCourse } from "@/lib/content";
 import { hasActiveEnrollment } from "@/lib/enrollments";
 import { env, isStripeConfigured, isSupabaseConfigured } from "@/lib/env";
 import { getStripe } from "@/lib/stripe";
@@ -14,7 +14,7 @@ type Method = (typeof allowedMethods)[number];
 
 /** Creates a Stripe Checkout session for one course and sends the learner to pay. */
 export async function startCheckout(slug: string, method: string): Promise<CheckoutResult> {
-  const course = getCourse(slug);
+  const course = await getPublishedCourse(slug);
   if (!course) return { error: "ไม่พบคอร์สนี้" };
   if (!allowedMethods.includes(method as Method)) return { error: "ช่องทางชำระเงินไม่ถูกต้อง" };
   if (!isSupabaseConfigured || !isStripeConfigured) {
