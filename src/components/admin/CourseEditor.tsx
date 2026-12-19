@@ -277,8 +277,33 @@ export function CourseEditor({
                   lessonTitle={`${course.title} — ${lesson.title}`}
                   savedSlug={originalSlug}
                   onChange={(videoId) => setLesson(i, k, { videoId: videoId || undefined })}
+                  onPick={(video) =>
+                    setLesson(i, k, {
+                      ...(video.thumbnailUrl ? { thumbnailUrl: video.thumbnailUrl } : {}),
+                      ...(video.duration && !lesson.duration ? { duration: video.duration } : {}),
+                    })
+                  }
                   onSaved={() => router.refresh()}
                 />
+                <div className="flex flex-wrap items-start gap-gutter-sm">
+                  <Field
+                    label="ลิงก์ภาพ Thumbnail (จาก Bunny)"
+                    hint="Bunny > Stream > เลือกคลิป > คัดลอก Thumbnail URL มาวาง (ต้องขึ้นต้นด้วย https://)"
+                    className="flex-1 min-w-60"
+                  >
+                    <input
+                      type="url"
+                      value={lesson.thumbnailUrl ?? ""}
+                      onChange={(e) => setLesson(i, k, { thumbnailUrl: e.target.value.trim() || undefined })}
+                      placeholder="https://vz-xxxx.b-cdn.net/<video-id>/thumbnail.jpg"
+                      className={`${inputClass} font-mono text-mono-md`}
+                    />
+                  </Field>
+                  {lesson.thumbnailUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- Bunny thumbnail preview
+                    <img src={lesson.thumbnailUrl} alt="ตัวอย่าง thumbnail" className="w-40 aspect-video rounded-sm object-cover border border-outline-variant bg-surface-container" />
+                  )}
+                </div>
                 <Field label="สรุปบทเรียน (แสดงใต้วิดีโอ)">
                   <textarea rows={2} value={lesson.summary ?? ""} onChange={(e) => setLesson(i, k, { summary: e.target.value || undefined })} className={inputClass} />
                 </Field>

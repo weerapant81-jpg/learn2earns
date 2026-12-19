@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
-import { createVideo, deleteVideo, tusUploadCredentials } from "@/lib/bunny";
+import { type BunnyVideo, createVideo, deleteVideo, listVideos, tusUploadCredentials } from "@/lib/bunny";
 import { CONTENT_TAG } from "@/lib/content";
 import { type Category, type Course, type Instructor, type Lesson, type Section, sampleCourses, sampleInstructors } from "@/lib/data";
 import { isBunnyUploadConfigured } from "@/lib/env";
@@ -16,6 +16,15 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 const list = (v: unknown, max = 500) => (Array.isArray(v) ? v.map((x) => str(x, max)).filter(Boolean) : []);
+/** Only https links are kept (thumbnail URLs pasted by the admin). */
+const httpsUrl = (v: unknown) => {
+  const s = str(v, 500);
+  try {
+    return new URL(s).protocol === "https:" ? s : "";
+  } catch {
+    return "";
+  }
+};
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function fail(error: unknown): ActionResult {
@@ -36,6 +45,7 @@ function cleanCourse(input: Course): Course {
         duration: str(l?.duration, 20),
         ...(l?.freePreview ? { freePreview: true } : {}),
         ...(str(l?.videoId, 64) ? { videoId: str(l?.videoId, 64) } : {}),
+        ...(httpsUrl(l?.thumbnailUrl) ? { thumbnailUrl: httpsUrl(l?.thumbnailUrl) } : {}),
         ...(str(l?.summary) ? { summary: str(l?.summary) } : {}),
       }),
     ),
@@ -242,5 +252,19 @@ export async function deleteLessonVideo(slug: string, videoId: string): Promise<
     return await removeVideo(videoId, { ignoreSlug: slug });
   } catch (e) {
     return fail(e);
+  }
+}
+
+export type VideoList = { ok: true; total: number; videos: BunnyVideo[] } | { ok: false; error: string };
+
+/** Clips already in the Bunny library, for picking one per lesson. */
+export async function listBunnyVideos(search = "", page = 1): Promise<VideoList> {
+  try {
+    await requireAdmin();
+    if (!isBunnyUploadConfigured) return { ok: false, error: "ยังไม่ได้ตั้งค่า BUNNY_API_KEY ใน Vercel" };
+    return { ok: true, ...(await listVideos({ search: str(search, 100), page: Math.max(1, num(page)) })) };
+  } catch (e) {
+    const r = fail(e);
+    return r.ok ? { ok: false, error: "unknown" } : r;
   }
 }

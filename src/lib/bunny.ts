@@ -46,3 +46,48 @@ export function tusUploadCredentials(videoId: string, ttlSeconds = 60 * 60 * 6) 
   const signature = createHash("sha256").update(env.bunnyLibraryId + env.bunnyApiKey + expires + videoId).digest("hex");
   return { endpoint: "https://video.bunnycdn.com/tusupload", libraryId: env.bunnyLibraryId, videoId, expires, signature };
 }
+
+export type BunnyVideo = {
+  videoId: string;
+  title: string;
+  /** "mm:ss" (or "h:mm:ss"), empty while Bunny is still processing. */
+  duration: string;
+  status: "ready" | "processing" | "error";
+  thumbnailUrl: string;
+  uploadedAt: string;
+};
+
+function formatLength(seconds: number) {
+  if (!seconds) return "";
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+/** Lists clips in the library, newest first. https://docs.bunny.net/reference/video_list */
+export async function listVideos(opts: { search?: string; page?: number; perPage?: number } = {}) {
+  const params = new URLSearchParams({
+    page: String(opts.page ?? 1),
+    itemsPerPage: String(opts.perPage ?? 24),
+    orderBy: "date",
+  });
+  if (opts.search) params.set("search", opts.search);
+  const res = await fetch(`${streamApi()}?${params}`, { headers: { AccessKey: env.bunnyApiKey, Accept: "application/json" }, cache: "no-store" });
+  if (!res.ok) throw new Error(`Bunny list videos failed: ${res.status} ${await res.text()}`);
+  const data = (await res.json()) as {
+    totalItems: number;
+    items: { guid: string; title: string; length: number; status: number; thumbnailFileName?: string; dateUploaded: string }[];
+  };
+  const videos: BunnyVideo[] = (data.items ?? []).map((v) => ({
+    videoId: v.guid,
+    title: v.title,
+    duration: formatLength(v.length),
+    // 4 = finished, 5 = error, 6 = upload failed, anything else is still uploading/processing
+    status: v.status === 4 ? "ready" : v.status === 5 || v.status === 6 ? "error" : "processing",
+    thumbnailUrl: env.bunnyCdnHostname ? `https://${env.bunnyCdnHostname}/${v.guid}/${v.thumbnailFileName || "thumbnail.jpg"}` : "",
+    uploadedAt: v.dateUploaded,
+  }));
+  return { total: data.totalItems ?? videos.length, videos };
+}

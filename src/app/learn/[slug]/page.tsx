@@ -90,6 +90,13 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
           <div className="lg:col-span-8 flex flex-col gap-gutter-lg">
             <div className="bg-inverse-surface rounded-md overflow-hidden border border-outline-variant">
               <div className="relative aspect-video bg-gradient-to-br from-inverse-surface to-primary flex items-center justify-center">
+                {!embedUrl && current.thumbnailUrl && (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- Bunny thumbnail */}
+                    <img src={current.thumbnailUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    <span className="absolute inset-0 bg-black/50" aria-hidden />
+                  </>
+                )}
                 {embedUrl ? (
                   <iframe
                     src={embedUrl}
@@ -99,14 +106,14 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
                     allowFullScreen
                   />
                 ) : canWatch ? (
-                  <div className="flex flex-col items-center gap-gutter-sm text-inverse-on-surface">
+                  <div className="relative flex flex-col items-center gap-gutter-sm text-inverse-on-surface">
                     <span className="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center">
                       <Icon name="play_arrow" className="text-headline-lg" filled />
                     </span>
                     <span className="font-body text-body-sm">{access.demo ? "ตัวอย่างหน้าจอวิดีโอ" : "วิดีโอบทนี้กำลังจะเปิดให้ชม"}</span>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center gap-gutter-sm text-inverse-on-surface">
+                  <div className="relative flex flex-col items-center gap-gutter-sm text-inverse-on-surface">
                     <Icon name="lock" className="text-headline-lg" />
                     <span className="font-body text-body-md">บทนี้สำหรับผู้ลงทะเบียนเรียน</span>
                   </div>

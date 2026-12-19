@@ -14,6 +14,8 @@ export const env = {
   bunnyTokenKey: process.env.BUNNY_TOKEN_KEY ?? "",
   /** Stream library API key (Bunny > Stream > library > API). Needed for uploading/deleting clips from /admin. */
   bunnyApiKey: process.env.BUNNY_API_KEY ?? "",
+  /** Stream library CDN hostname, e.g. vz-xxxxxxxx-xxx.b-cdn.net (Bunny > Stream > library > API). Used for clip thumbnails. */
+  bunnyCdnHostname: (process.env.BUNNY_CDN_HOSTNAME ?? "").replace(/^https?:\/\//, "").replace(/\/+$/, ""),
 };
 
 export const isSupabaseConfigured = Boolean(env.supabaseUrl && env.supabasePublishableKey);
