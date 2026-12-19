@@ -8,6 +8,7 @@ const items = [
   { href: "/account", label: "คอร์สของฉัน", icon: "school" },
   { href: "/account/profile", label: "โปรไฟล์ของฉัน", icon: "person" },
   { href: "/account/orders", label: "ประวัติการชำระเงิน", icon: "receipt_long" },
+  { href: "/account/devices", label: "อุปกรณ์ของฉัน", icon: "devices" },
 ];
 
 export function AccountNav() {

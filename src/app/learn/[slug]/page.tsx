@@ -4,12 +4,15 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ClassroomTools } from "@/components/ClassroomTools";
 import { CourseFilesCard } from "@/components/CourseFilesCard";
+import { DeviceList } from "@/components/DeviceList";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
+import { PlaybackGuard } from "@/components/PlaybackGuard";
 import { signedEmbedUrl } from "@/lib/bunny";
 import { getCourse, getCourses } from "@/lib/content";
 import { signedFileLinks } from "@/lib/course-files";
 import { type Course, getLessons } from "@/lib/data";
+import { checkDevice, type DeviceView, MAX_DEVICES } from "@/lib/devices";
 import { hasActiveEnrollment } from "@/lib/enrollments";
 import { isStripeConfigured, isSupabaseConfigured } from "@/lib/env";
 import { fulfillCheckout } from "@/lib/fulfillment";
@@ -35,7 +38,7 @@ export default async function ClassroomPage(props: PageProps<"/learn/[slug]">) {
   );
 }
 
-type Access = { demo: boolean; enrolled: boolean; learner: string };
+type Access = { demo: boolean; enrolled: boolean; learner: string; userId?: string };
 
 async function getAccess(course: Course, sessionId?: string): Promise<Access> {
   if (!isSupabaseConfigured) return { demo: true, enrolled: true, learner: "พิมพ์ชนก ว. (ตัวอย่าง)" };
@@ -64,6 +67,17 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
   const sp = await searchParams;
   const sessionId = typeof sp.session_id === "string" ? sp.session_id : undefined;
   const access = await getAccess(course, sessionId);
+  // Enrolled members watch on at most MAX_DEVICES registered devices.
+  const device = !access.demo && access.enrolled && access.userId ? await checkDevice(access.userId) : null;
+  if (device?.status === "limit") {
+    return (
+      <>
+        <ClassroomHeader course={course} learner={access.learner} />
+        <DeviceLimit devices={device.devices} />
+      </>
+    );
+  }
+  const guardPlayback = !access.demo && access.enrolled;
   const lessons = getLessons(course);
   const current = lessons[Number(sp.lesson) - 1] ?? lessons[0];
   const canWatch = access.enrolled || Boolean(current.freePreview);
@@ -119,13 +133,25 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
                   </>
                 )}
                 {embedUrl ? (
-                  <iframe
-                    src={embedUrl}
-                    title={current.title}
-                    className="absolute inset-0 w-full h-full"
-                    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                  />
+                  guardPlayback ? (
+                    <PlaybackGuard>
+                      <iframe
+                        src={embedUrl}
+                        title={current.title}
+                        className="absolute inset-0 w-full h-full"
+                        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </PlaybackGuard>
+                  ) : (
+                    <iframe
+                      src={embedUrl}
+                      title={current.title}
+                      className="absolute inset-0 w-full h-full"
+                      allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )
                 ) : canWatch ? (
                   <div className="relative flex flex-col items-center gap-gutter-sm text-inverse-on-surface">
                     <span className="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center">
@@ -198,6 +224,27 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
         </div>
       </main>
     </>
+  );
+}
+
+function DeviceLimit({ devices }: { devices: DeviceView[] }) {
+  return (
+    <main className="flex-1 max-w-3xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div className="flex items-center gap-gutter-sm text-primary">
+          <Icon name="devices" className="text-headline-md" />
+          <h1 className="font-headline text-headline-sm text-on-surface">อุปกรณ์ครบ {MAX_DEVICES} เครื่องแล้ว</h1>
+        </div>
+        <p className="font-body text-body-md text-on-surface-variant">
+          บัญชีนี้ใช้เรียนได้ไม่เกิน {MAX_DEVICES} เครื่อง และลงทะเบียนครบแล้ว หากต้องการเรียนบนเครื่องนี้
+          ให้เปิดเว็บจากเครื่องที่ลงทะเบียนไว้ แล้วไปที่
+          <strong> บัญชีของฉัน &gt; อุปกรณ์ของฉัน </strong>
+          เพื่อลบเครื่องที่ไม่ใช้แล้ว จากนั้นกลับมาเปิดหน้านี้อีกครั้ง
+        </p>
+        <DeviceList devices={devices} canRemove={false} />
+        <p className="font-body text-body-sm text-on-surface-variant">ไม่มีเครื่องเดิมแล้ว? ติดต่อทีมงานเพื่อล้างรายการอุปกรณ์ให้</p>
+      </div>
+    </main>
   );
 }
 
