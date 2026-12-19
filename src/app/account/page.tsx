@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { AccountShell } from "@/components/AccountShell";
-import { getCourse } from "@/lib/data";
+import { getCourse } from "@/lib/content";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -39,6 +39,7 @@ async function MyCourses() {
 
   const seen = new Set<string>();
   const items = (data ?? []).filter((e) => !seen.has(e.course_slug) && seen.add(e.course_slug));
+  const byslug = new Map((await Promise.all(items.map((e) => getCourse(e.course_slug)))).flatMap((c) => (c ? [[c.slug, c] as const] : [])));
 
   if (items.length === 0) {
     return (
@@ -54,7 +55,7 @@ async function MyCourses() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
       {items.map((e) => {
-        const course = getCourse(e.course_slug);
+        const course = byslug.get(e.course_slug);
         if (!course) return null;
         return (
           <Link

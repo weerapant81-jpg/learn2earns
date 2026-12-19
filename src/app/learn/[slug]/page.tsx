@@ -6,7 +6,8 @@ import { ClassroomTools } from "@/components/ClassroomTools";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { signedEmbedUrl } from "@/lib/bunny";
-import { type Course, courses, getCourse, getLessons } from "@/lib/data";
+import { getCourse, getCourses } from "@/lib/content";
+import { type Course, getLessons } from "@/lib/data";
 import { hasActiveEnrollment } from "@/lib/enrollments";
 import { isStripeConfigured, isSupabaseConfigured } from "@/lib/env";
 import { fulfillCheckout } from "@/lib/fulfillment";
@@ -14,13 +15,13 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "ห้องเรียนออนไลน์ — Learn2earns.net" };
 
-export function generateStaticParams() {
-  return courses.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getCourses()).map((c) => ({ slug: c.slug }));
 }
 
 export default async function ClassroomPage(props: PageProps<"/learn/[slug]">) {
   const { slug } = await props.params;
-  const course = getCourse(slug);
+  const course = await getCourse(slug);
   if (!course) notFound();
 
   return (

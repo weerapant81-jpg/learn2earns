@@ -4,10 +4,11 @@ import { CourseCard } from "@/components/CourseCard";
 import { Icon } from "@/components/Icon";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { courses, getInstructor, instructors } from "@/lib/data";
+import { getCourses, getInstructor, getInstructors } from "@/lib/content";
 
-export function InstructorProfilePage({ id }: { id?: string }) {
-  const inst = getInstructor(id) ?? instructors[0];
+export async function InstructorProfilePage({ id }: { id?: string }) {
+  const [instructors, courses] = await Promise.all([getInstructors(), getCourses()]);
+  const inst = (await getInstructor(id)) ?? instructors[0];
   const taught = courses.filter((c) => c.instructorId === inst.id && c.category !== "bundle");
 
   return (
@@ -49,7 +50,7 @@ export function InstructorProfilePage({ id }: { id?: string }) {
         <section role="tabpanel" className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-section flex flex-col gap-section">
           <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div className="lg:col-span-4 flex justify-center lg:justify-start">
-              <Avatar initial={inst.initial} className="w-56 h-56 md:w-64 md:h-64 !rounded-md text-[96px]" />
+              <Avatar initial={inst.initial} photoUrl={inst.photoUrl} className="w-56 h-56 md:w-64 md:h-64 !rounded-md text-[96px]" />
             </div>
             <div className="lg:col-span-8 flex flex-col gap-gutter-md">
               <div className="flex flex-wrap items-center gap-gutter-sm">

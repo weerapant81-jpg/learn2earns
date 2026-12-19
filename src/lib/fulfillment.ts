@@ -1,6 +1,6 @@
 import "server-only";
 import type Stripe from "stripe";
-import { getCourse } from "@/lib/data";
+import { getCourse } from "@/lib/content";
 import { grantEnrollment } from "@/lib/enrollments";
 import { getStripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -23,7 +23,7 @@ export async function fulfillCheckout(sessionId: string, expectedUserId?: string
   }
 
   const userId = session.metadata?.user_id;
-  const course = getCourse(session.metadata?.course_slug ?? "");
+  const course = await getCourse(session.metadata?.course_slug ?? "");
   if (!userId || !course) return "invalid";
   if (expectedUserId && expectedUserId !== userId) return "invalid";
   // PromptPay confirms in real time, but "unpaid" can still happen if the buyer left before paying.
