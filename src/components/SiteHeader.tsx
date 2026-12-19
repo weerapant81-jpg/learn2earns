@@ -6,9 +6,8 @@ import { SocialLinks } from "./SocialIcons";
 
 const navItems = [
   { href: "/#catalog", label: "คอร์สติวสอบ", key: "catalog" },
-  { href: "/#how-it-works", label: "ขั้นตอนการเรียน", key: "how" },
   { href: "/instructors", label: "ทีมติวเตอร์", key: "instructors" },
-  { href: "/#catalog", label: "คลังข้อสอบจำลอง", key: "exams" },
+  { href: "/#course-list", label: "คอร์สเรียนทั้งหมด", key: "courses" },
   { href: "/contact", label: "ติดต่อเรา", key: "contact" },
 ];
 
