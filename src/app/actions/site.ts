@@ -3,12 +3,16 @@
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { isSupabaseConfigured } from "@/lib/env";
+import { parseIntroVideo } from "@/lib/intro";
 import { emptySettings, SETTINGS_TAG, type SiteSettings } from "@/lib/settings";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 
 type Result = { ok: true } | { ok: false; error: string };
 
-const str = (v: unknown, max = 500) => String(v ?? "").trim().slice(0, max);
+const str = (v: unknown, max = 500) =>
+  String(v ?? "")
+    .trim()
+    .slice(0, max);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function httpsOrEmpty(v: unknown) {
@@ -37,6 +41,17 @@ export async function saveSettings(input: Partial<SiteSettings>): Promise<Result
     if (next.email && !EMAIL.test(next.email)) return { ok: false, error: "อีเมลติดต่อไม่ถูกต้อง" };
     next.phone = str(input.phone, 40);
     next.officeHours = str(input.officeHours, 120);
+    next.introVideo = str(input.introVideo, 300);
+    if (next.introVideo && !parseIntroVideo(next.introVideo)) {
+      return { ok: false, error: "วิดีโอแนะนำต้องเป็น Video ID ของ Bunny หรือลิงก์ YouTube" };
+    }
+    next.introTitle = str(input.introTitle, 120);
+    next.introBenefits = str(input.introBenefits, 3000)
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, 12)
+      .join("\n");
     const { error } = await createServiceClient()
       .from("site_settings")
       .upsert({ id: "main", data: next, updated_at: new Date().toISOString() }, { onConflict: "id" });
@@ -70,7 +85,11 @@ export async function sendContactMessage(input: ContactInput): Promise<Result> {
     } = await (await createClient()).auth.getUser();
     const db = createServiceClient();
     const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    const { count } = await db.from("contact_messages").select("id", { count: "exact", head: true }).eq("email", row.email).gte("created_at", since);
+    const { count } = await db
+      .from("contact_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("email", row.email)
+      .gte("created_at", since);
     if ((count ?? 0) >= 3) return { ok: false, error: "ส่งข้อความหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่" };
     const { error } = await db.from("contact_messages").insert({ ...row, user_id: user?.id ?? null });
     if (error) throw error;

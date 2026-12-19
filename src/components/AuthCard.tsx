@@ -179,7 +179,7 @@ function AuthCardInner({
       <div className="flex flex-col gap-gutter-xs text-center">
         <h1 className="font-headline text-headline-md text-on-surface">ยินดีต้อนรับสู่ Learn2earns.net</h1>
         <p className="font-body text-body-md text-on-surface-variant">
-          {next ? "เข้าสู่ระบบหรือสมัครสมาชิกก่อนดำเนินการต่อ" : "เข้าสู่ระบบหรือสมัครสมาชิกใหม่เพื่อเริ่มเรียน IC & CFP"}
+          {next ? "เข้าสู่ระบบหรือสมัครสมาชิกก่อนดำเนินการต่อ" : "เข้าสู่ระบบหรือสมัครสมาชิกใหม่เพื่อเริ่มเรียนติวสอบ IC License"}
         </p>
       </div>
 

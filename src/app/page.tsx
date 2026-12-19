@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { CourseCatalog } from "@/components/CourseCatalog";
+import { CourseIntro } from "@/components/CourseIntro";
 import { Icon } from "@/components/Icon";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -18,7 +19,7 @@ const steps = [
     icon: "person_add",
     tone: "text-primary",
     title: "1. สมัครสมาชิกและเลือกคอร์ส",
-    body: "ใช้อีเมลสมัครสมาชิกใน 30 วินาที แล้วเลือกคอร์ส IC หรือ CFP ที่ต้องการ",
+    body: "ใช้อีเมลสมัครสมาชิกใน 30 วินาที แล้วเลือกคอร์สติวสอบ IC License ที่ต้องการ",
   },
   {
     icon: "qr_code_2",
@@ -36,6 +37,9 @@ const steps = [
 
 export default async function Home() {
   const [courses, instructors] = await Promise.all([getCourses(), getInstructors()]);
+  // Free trial opens the first course on sale (its free-preview lessons and practice questions).
+  const trial = courses.find((c) => c.category !== "bundle") ?? courses[0];
+  const freeTrialHref = trial ? `/learn/${trial.slug}` : "/#catalog";
   return (
     <>
       <SiteHeader active="catalog" />
@@ -52,7 +56,7 @@ export default async function Home() {
                   </span>
                 </div>
                 <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
-                  สอบผ่าน IC License และ CFP ตั้งแต่ครั้งแรกอย่างมั่นใจ
+                  สอบผ่าน IC License ตั้งแต่ครั้งแรกอย่างมั่นใจ
                 </h1>
                 <p className="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
                   แพลตฟอร์มติวสอบการเงินออนไลน์ที่ออกแบบมาเพื่อคนทำงาน สมัครเรียน ชำระเงิน และเข้าห้องเรียนได้ทันที
@@ -67,7 +71,7 @@ export default async function Home() {
                     <span className="font-label text-label-lg">เลือกคอร์สติวสอบ</span>
                   </Link>
                   <Link
-                    href="/learn/cfp-module-1"
+                    href={freeTrialHref}
                     className="inline-flex items-center justify-center px-gutter-lg py-3 rounded-sm bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg"
                   >
                     ทดลองทำข้อสอบฟรี
@@ -85,7 +89,10 @@ export default async function Home() {
 
               <div className="lg:col-span-6">
                 <figure className="relative max-w-md mx-auto lg:ml-auto lg:mr-0">
-                  <div className="absolute -inset-3 rounded-lg bg-gradient-to-br from-primary/25 via-transparent to-tertiary/25 blur-2xl" aria-hidden />
+                  <div
+                    className="absolute -inset-3 rounded-lg bg-gradient-to-br from-primary/25 via-transparent to-tertiary/25 blur-2xl"
+                    aria-hidden
+                  />
                   <div className="hero-photo relative overflow-hidden rounded-lg border border-outline-variant bg-inverse-surface shadow-xl">
                     <Image
                       src="/images/founder-weerapan-v2.jpg"
@@ -121,7 +128,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <CourseCatalog courses={courses} />
+        <CourseCatalog courses={courses} intro={<CourseIntro />} />
 
         {/* 3-step flow */}
         <section id="how-it-works" className="border-y border-outline-variant bg-surface-container-low scroll-mt-16">
@@ -134,7 +141,10 @@ export default async function Home() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
               {steps.map((s) => (
-                <div key={s.title} className="hover-card bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+                <div
+                  key={s.title}
+                  className="hover-card bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm"
+                >
                   <Icon name={s.icon} className={`hover-card-icon text-headline-md ${s.tone}`} />
                   <h3 className="font-headline text-title-lg text-on-surface">{s.title}</h3>
                   <p className="font-body text-body-md text-on-surface-variant">{s.body}</p>

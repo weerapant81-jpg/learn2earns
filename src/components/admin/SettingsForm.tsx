@@ -2,9 +2,11 @@
 
 import { type FormEvent, useState, useTransition } from "react";
 import { saveSettings } from "@/app/actions/site";
+import { defaultIntroBenefits, defaultIntroTitle } from "@/lib/intro";
 import type { SiteSettings } from "@/lib/settings";
+import { BunnyPicker } from "./BunnyPicker";
 import { Icon } from "../Icon";
-import { Alert, btnPrimary, card, Field, inputClass } from "./ui";
+import { Alert, btnOutline, btnPrimary, card, Field, inputClass } from "./ui";
 
 const socialFields: { key: keyof SiteSettings; label: string; placeholder: string }[] = [
   { key: "facebook", label: "Facebook Page", placeholder: "https://www.facebook.com/ชื่อเพจ" },
@@ -17,6 +19,7 @@ const socialFields: { key: keyof SiteSettings; label: string; placeholder: strin
 export function SettingsForm({ initial }: { initial: SiteSettings }) {
   const [s, setS] = useState(initial);
   const [pending, start] = useTransition();
+  const [picking, setPicking] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const set = (key: keyof SiteSettings, value: string) => setS((p) => ({ ...p, [key]: value }));
 
@@ -32,12 +35,66 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-gutter-lg">
       <section className={card}>
+        <h2 className="font-headline text-title-lg text-on-surface">หน้าแรก: วิดีโอแนะนำหลักสูตร และสิ่งที่จะได้รับ</h2>
+        <p className="font-body text-body-sm text-on-surface-variant">
+          แสดงในส่วน &quot;หลักสูตรติวสอบแนะนำ&quot; วิดีโออยู่ด้านซ้าย รายการสิ่งที่จะได้รับอยู่ด้านขวา และกล่องคอร์สอยู่ด้านล่าง
+        </p>
+        <Field label="วิดีโอแนะนำ" hint="เลือกคลิปจาก Bunny หรือวางลิงก์ YouTube ก็ได้ เว้นว่างไว้จะแสดงกรอบ 'เร็ว ๆ นี้'">
+          <div className="flex flex-col sm:flex-row gap-gutter-sm">
+            <input
+              value={s.introVideo}
+              onChange={(e) => set("introVideo", e.target.value)}
+              placeholder="Bunny Video ID หรือ https://www.youtube.com/watch?v=..."
+              className={`${inputClass} flex-1`}
+            />
+            <button type="button" className={btnOutline} onClick={() => setPicking(true)}>
+              <Icon name="video_library" className="text-title-md" /> เลือกจาก Bunny
+            </button>
+          </div>
+        </Field>
+        <Field label="หัวข้อกล่องด้านข้าง">
+          <input
+            value={s.introTitle}
+            onChange={(e) => set("introTitle", e.target.value)}
+            placeholder={defaultIntroTitle}
+            className={inputClass}
+          />
+        </Field>
+        <Field label="สิ่งที่จะได้รับ (บรรทัดละ 1 ข้อ)" hint="เว้นว่างไว้จะใช้รายการตัวอย่างที่แสดงเป็นตัวจาง">
+          <textarea
+            rows={7}
+            value={s.introBenefits}
+            onChange={(e) => set("introBenefits", e.target.value)}
+            placeholder={defaultIntroBenefits.join("\n")}
+            className={inputClass}
+          />
+        </Field>
+      </section>
+      {picking && (
+        <BunnyPicker
+          selectedId={s.introVideo}
+          onClose={() => setPicking(false)}
+          onPick={(v) => {
+            setPicking(false);
+            set("introVideo", v.videoId);
+          }}
+        />
+      )}
+      <section className={card}>
         <h2 className="font-headline text-title-lg text-on-surface">ลิงก์โซเชียลมีเดีย</h2>
-        <p className="font-body text-body-sm text-on-surface-variant">ไอคอนจะแสดงบนเมนูด้านบนและ Footer เฉพาะช่องที่ใส่ลิงก์ไว้ ช่องไหนเว้นว่างจะไม่แสดง</p>
+        <p className="font-body text-body-sm text-on-surface-variant">
+          ไอคอนจะแสดงบนเมนูด้านบนและ Footer เฉพาะช่องที่ใส่ลิงก์ไว้ ช่องไหนเว้นว่างจะไม่แสดง
+        </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
           {socialFields.map((f) => (
             <Field key={f.key} label={f.label}>
-              <input type="url" value={s[f.key]} onChange={(e) => set(f.key, e.target.value)} placeholder={f.placeholder} className={inputClass} />
+              <input
+                type="url"
+                value={s[f.key]}
+                onChange={(e) => set(f.key, e.target.value)}
+                placeholder={f.placeholder}
+                className={inputClass}
+              />
             </Field>
           ))}
         </div>

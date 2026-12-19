@@ -21,9 +21,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Learn2earns.net — คอร์สติวสอบ IC License และ CFP ออนไลน์",
+  title: "Learn2earns.net — คอร์สติวสอบ IC License ออนไลน์",
   description:
-    "แพลตฟอร์มติวสอบ IC License และ CFP Module 1-4.2 ออนไลน์ สมัคร ชำระเงิน และเข้าห้องเรียนได้ทันที พร้อมคลังข้อสอบเสมือนจริง",
+    "แพลตฟอร์มติวสอบ IC License ออนไลน์ สมัคร ชำระเงิน และเข้าห้องเรียนได้ทันที พร้อมคลังข้อสอบเสมือนจริงกว่า 1,000 ข้อ",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

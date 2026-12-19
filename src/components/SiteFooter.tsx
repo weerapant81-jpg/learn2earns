@@ -9,7 +9,7 @@ export async function SiteFooter() {
       <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
         <div className="flex flex-col gap-gutter-sm">
           <span className="font-headline text-title-lg text-on-surface">Learn2earns.net</span>
-          <span className="font-body text-body-sm text-on-surface-variant">สถาบันติวสอบใบอนุญาต IC License และ CFP ออนไลน์ครบวงจร</span>
+          <span className="font-body text-body-sm text-on-surface-variant">สถาบันติวสอบใบอนุญาต IC License ออนไลน์ครบวงจร</span>
           <SocialLinks links={socials} iconClass="w-6 h-6" />
         </div>
         <div className="flex flex-wrap items-center gap-gutter-lg font-body text-body-sm text-on-surface-variant">
