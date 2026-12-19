@@ -8,6 +8,7 @@ const items = [
   { href: "/admin", label: "ภาพรวม", icon: "dashboard" },
   { href: "/admin/courses", label: "หลักสูตรและบทเรียน", icon: "video_library" },
   { href: "/admin/instructors", label: "ทีมติวเตอร์", icon: "groups" },
+  { href: "/admin/members", label: "สมาชิกและอุปกรณ์", icon: "devices" },
 ];
 
 export function AdminNav() {
