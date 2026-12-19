@@ -43,7 +43,7 @@ export function SocialLinks({
           rel="noopener noreferrer"
           aria-label={l.label}
           title={l.label}
-          className="text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+          className="social-icon text-on-surface-variant hover:text-primary"
         >
           <SocialIcon name={l.key} className={iconClass} />
         </a>

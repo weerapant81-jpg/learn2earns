@@ -86,7 +86,7 @@ export default async function Home() {
               <div className="lg:col-span-6">
                 <figure className="relative max-w-md mx-auto lg:ml-auto lg:mr-0">
                   <div className="absolute -inset-3 rounded-lg bg-gradient-to-br from-primary/25 via-transparent to-tertiary/25 blur-2xl" aria-hidden />
-                  <div className="relative overflow-hidden rounded-lg border border-outline-variant bg-inverse-surface shadow-xl">
+                  <div className="hero-photo relative overflow-hidden rounded-lg border border-outline-variant bg-inverse-surface shadow-xl">
                     <Image
                       src="/images/founder-weerapan-v2.jpg"
                       alt="วีระพันธ์ เต็มดวง, CFP ผู้ก่อตั้งและวิทยากรหลัก Learn2earns"
@@ -134,8 +134,8 @@ export default async function Home() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
               {steps.map((s) => (
-                <div key={s.title} className="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
-                  <Icon name={s.icon} className={`text-headline-md ${s.tone}`} />
+                <div key={s.title} className="hover-card bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+                  <Icon name={s.icon} className={`hover-card-icon text-headline-md ${s.tone}`} />
                   <h3 className="font-headline text-title-lg text-on-surface">{s.title}</h3>
                   <p className="font-body text-body-md text-on-surface-variant">{s.body}</p>
                 </div>
@@ -162,7 +162,7 @@ export default async function Home() {
               <Link
                 key={inst.id}
                 href={`/instructors/${inst.id}`}
-                className="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex items-center gap-gutter-lg hover:border-primary transition-colors duration-state-change"
+                className="hover-card bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex items-center gap-gutter-lg"
               >
                 <Avatar initial={inst.initial} photoUrl={inst.photoUrl} className="w-24 h-24 text-headline-lg" />
                 <div className="flex flex-col gap-gutter-xs">
