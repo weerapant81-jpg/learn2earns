@@ -69,7 +69,10 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
   const canWatch = access.enrolled || Boolean(current.freePreview);
   const embedUrl = canWatch && current.videoId ? signedEmbedUrl(current.videoId) : null;
   const justPaid = Boolean(sessionId) && !access.enrolled;
-  const files = access.enrolled ? await signedFileLinks(course.files) : (course.files ?? []);
+  const [files, lessonFiles] = await Promise.all([
+    access.enrolled ? signedFileLinks(course.files) : (course.files ?? []),
+    canWatch ? signedFileLinks(current.files) : [],
+  ]);
 
   return (
     <>
@@ -144,7 +147,7 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
                 </div>
               </div>
             </div>
-            {canWatch && <ClassroomTools title={current.title} summary={current.summary} />}
+            {canWatch && <ClassroomTools title={current.title} summary={current.summary} files={lessonFiles} />}
           </div>
 
           <div className="lg:col-span-4 flex flex-col gap-gutter-lg">

@@ -313,6 +313,14 @@ export function CourseEditor({
                     <img src={lesson.thumbnailUrl} alt="ตัวอย่าง thumbnail" className="w-40 aspect-video rounded-sm object-cover border border-outline-variant bg-surface-container" />
                   )}
                 </div>
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-on-surface">PDF ประกอบบทนี้ (สไลด์ / ชีท)</span>
+                  <CourseFilesField
+                    files={lesson.files ?? []}
+                    folder={originalSlug || course.slug || "new-course"}
+                    onChange={(files) => setLesson(i, k, { files: files.length ? files : undefined })}
+                  />
+                </div>
                 <Field label="สรุปบทเรียน (แสดงใต้วิดีโอ)">
                   <textarea rows={2} value={lesson.summary ?? ""} onChange={(e) => setLesson(i, k, { summary: e.target.value || undefined })} className={inputClass} />
                 </Field>

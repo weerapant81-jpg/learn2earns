@@ -35,6 +35,13 @@ function fail(error: unknown): ActionResult {
   return { ok: false, error: message };
 }
 
+function cleanFiles(input: unknown): CourseFile[] {
+  return (Array.isArray(input) ? (input as Partial<CourseFile>[]) : [])
+    .slice(0, 50)
+    .map((f) => ({ name: str(f?.name, 200), path: str(f?.path, 300), size: Math.max(0, num(f?.size)) }))
+    .filter((f) => f.name && FILE_PATH.test(f.path));
+}
+
 /** Builds a clean Course from editor input (never trusts the shape sent by the browser). */
 function cleanCourse(input: Course): Course {
   const category = (["ic", "cfp", "bundle"] as Category[]).includes(input.category) ? input.category : "ic";
@@ -48,14 +55,12 @@ function cleanCourse(input: Course): Course {
         ...(l?.freePreview ? { freePreview: true } : {}),
         ...(str(l?.videoId, 64) ? { videoId: str(l?.videoId, 64) } : {}),
         ...(httpsUrl(l?.thumbnailUrl) ? { thumbnailUrl: httpsUrl(l?.thumbnailUrl) } : {}),
+        ...(cleanFiles(l?.files).length ? { files: cleanFiles(l?.files) } : {}),
         ...(str(l?.summary) ? { summary: str(l?.summary) } : {}),
       }),
     ),
   }));
-  const files: CourseFile[] = (Array.isArray(input.files) ? input.files : [])
-    .slice(0, 50)
-    .map((f) => ({ name: str(f?.name, 200), path: str(f?.path, 300), size: Math.max(0, num(f?.size)) }))
-    .filter((f) => f.name && FILE_PATH.test(f.path));
+  const files = cleanFiles(input.files);
   const lessonCount = sections.reduce((n, s) => n + s.lessons.length, 0);
   const fullPrice = num(input.fullPrice);
   return {

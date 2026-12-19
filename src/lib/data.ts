@@ -11,6 +11,8 @@ export type Lesson = {
   videoId?: string;
   /** Thumbnail image URL for the clip (e.g. from Bunny). Shown before the video plays. */
   thumbnailUrl?: string;
+  /** PDF handouts for this lesson (slides, worksheets). */
+  files?: CourseFile[];
   /** Short lesson summary shown under the video. */
   summary?: string;
 };
