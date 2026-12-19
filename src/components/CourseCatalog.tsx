@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { type Category, type Course, categoryFilters } from "@/lib/data";
 import { CourseCard } from "./CourseCard";
 
-export function CourseCatalog({ courses }: { courses: Course[] }) {
+export function CourseCatalog({ courses, intro }: { courses: Course[]; intro?: ReactNode }) {
   const [filter, setFilter] = useState<"all" | Category>("all");
   const visible = courses.filter((c) => filter === "all" || c.category === filter);
   // Only offer tabs for categories that have courses on sale; no tabs at all when there is just one.
@@ -46,7 +46,8 @@ export function CourseCatalog({ courses }: { courses: Course[] }) {
           </div>
         )}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+      {intro}
+      <div id="course-list" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch scroll-mt-20">
         {visible.map((course) => (
           <CourseCard key={course.slug} course={course} />
         ))}

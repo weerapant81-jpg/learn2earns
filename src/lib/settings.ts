@@ -16,6 +16,11 @@ export type SiteSettings = {
   email: string;
   phone: string;
   officeHours: string;
+  /** Home page course intro: a Bunny Stream video ID or a YouTube link. */
+  introVideo: string;
+  introTitle: string;
+  /** "What you get" sidebar items, one per line. */
+  introBenefits: string;
 };
 
 export const emptySettings: SiteSettings = {
@@ -28,6 +33,9 @@ export const emptySettings: SiteSettings = {
   email: "",
   phone: "",
   officeHours: "",
+  introVideo: "",
+  introTitle: "",
+  introBenefits: "",
 };
 
 export async function getSettings(): Promise<SiteSettings> {

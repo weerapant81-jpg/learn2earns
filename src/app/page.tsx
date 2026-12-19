@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { CourseCatalog } from "@/components/CourseCatalog";
+import { CourseIntro } from "@/components/CourseIntro";
 import { Icon } from "@/components/Icon";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -88,7 +89,10 @@ export default async function Home() {
 
               <div className="lg:col-span-6">
                 <figure className="relative max-w-md mx-auto lg:ml-auto lg:mr-0">
-                  <div className="absolute -inset-3 rounded-lg bg-gradient-to-br from-primary/25 via-transparent to-tertiary/25 blur-2xl" aria-hidden />
+                  <div
+                    className="absolute -inset-3 rounded-lg bg-gradient-to-br from-primary/25 via-transparent to-tertiary/25 blur-2xl"
+                    aria-hidden
+                  />
                   <div className="hero-photo relative overflow-hidden rounded-lg border border-outline-variant bg-inverse-surface shadow-xl">
                     <Image
                       src="/images/founder-weerapan-v2.jpg"
@@ -124,7 +128,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <CourseCatalog courses={courses} />
+        <CourseCatalog courses={courses} intro={<CourseIntro />} />
 
         {/* 3-step flow */}
         <section id="how-it-works" className="border-y border-outline-variant bg-surface-container-low scroll-mt-16">
@@ -137,7 +141,10 @@ export default async function Home() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
               {steps.map((s) => (
-                <div key={s.title} className="hover-card bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+                <div
+                  key={s.title}
+                  className="hover-card bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm"
+                >
                   <Icon name={s.icon} className={`hover-card-icon text-headline-md ${s.tone}`} />
                   <h3 className="font-headline text-title-lg text-on-surface">{s.title}</h3>
                   <p className="font-body text-body-md text-on-surface-variant">{s.body}</p>
