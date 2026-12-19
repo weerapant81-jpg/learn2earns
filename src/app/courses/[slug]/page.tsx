@@ -5,7 +5,7 @@ import { CheckoutCard } from "@/components/CheckoutCard";
 import { CourseFilesCard } from "@/components/CourseFilesCard";
 import { CourseTabs } from "@/components/CourseTabs";
 import { Icon } from "@/components/Icon";
-import { BackHeader } from "@/components/SiteHeader";
+import { BackHeader } from "@/components/BackHeader";
 import { getCourses, getInstructor, getPublishedCourse } from "@/lib/content";
 
 export async function generateStaticParams() {

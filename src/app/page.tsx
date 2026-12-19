@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { CourseCatalog } from "@/components/CourseCatalog";
@@ -83,22 +84,38 @@ export default async function Home() {
               </div>
 
               <div className="lg:col-span-6">
-                <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm">
-                  {/* Placeholder visual until a real hero photo is supplied */}
-                  <div className="w-full aspect-video rounded bg-gradient-to-br from-primary via-primary-container to-tertiary flex items-center justify-center text-on-primary">
-                    <div className="flex flex-col items-center gap-gutter-sm">
-                      <Icon name="school" className="text-[64px]" />
-                      <span className="font-headline text-headline-sm">IC License • CFP Module 1-4.2</span>
-                    </div>
+                <figure className="relative max-w-md mx-auto lg:ml-auto lg:mr-0">
+                  <div className="absolute -inset-3 rounded-lg bg-gradient-to-br from-primary/25 via-transparent to-tertiary/25 blur-2xl" aria-hidden />
+                  <div className="relative overflow-hidden rounded-lg border border-outline-variant bg-inverse-surface shadow-xl">
+                    <Image
+                      src="/images/founder-weerapan.jpg"
+                      alt="วีระพันธ์ เต็มดวง, CFP ผู้ก่อตั้งและวิทยากรหลัก Learn2earns"
+                      width={814}
+                      height={1086}
+                      priority
+                      sizes="(min-width: 1024px) 448px, 90vw"
+                      className="w-full h-auto"
+                    />
+                    <span className="absolute top-gutter-md left-gutter-md inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 backdrop-blur">
+                      <Icon name="workspace_premium" className="text-body-md text-primary" filled />
+                      <span className="font-label text-label-md text-on-surface">ผู้ก่อตั้งและวิทยากรหลัก</span>
+                    </span>
+                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-gutter-lg pb-gutter-lg pt-24 text-white">
+                      <p className="font-body text-body-md text-white/90 text-pretty mb-gutter-sm">
+                        “มาเรียนกับผม แล้วไปพิชิตข้อสอบ IC License และ CFP ด้วยกันตั้งแต่ครั้งแรกครับ”
+                      </p>
+                      <p className="font-headline text-headline-sm">วีระพันธ์ เต็มดวง, CFP</p>
+                      <p className="font-label text-label-lg text-white/80">นักวางแผนการเงิน</p>
+                    </figcaption>
                   </div>
-                  <div className="px-gutter-md py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div className="relative mt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm">
                     <div className="flex items-center gap-gutter-sm">
                       <Icon name="devices" className="text-secondary text-title-lg" />
                       <span className="font-body text-body-md text-on-surface">เรียนได้ทุกที่บนคอมพิวเตอร์ iPad และมือถือ</span>
                     </div>
                     <span className="font-mono text-mono-md text-primary">24/7 Access</span>
                   </div>
-                </div>
+                </figure>
               </div>
             </div>
           </div>

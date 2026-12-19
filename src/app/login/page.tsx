@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/AuthCard";
-import { BackHeader } from "@/components/SiteHeader";
+import { BackHeader } from "@/components/BackHeader";
 
 export const metadata: Metadata = { title: "สมัครสมาชิกและเข้าสู่ระบบ — Learn2earns.net" };
 

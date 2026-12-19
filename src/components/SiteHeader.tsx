@@ -1,16 +1,19 @@
 import Link from "next/link";
+import { getSettings, socialLinks } from "@/lib/settings";
 import { HeaderAuth } from "./HeaderAuth";
-import { Icon } from "./Icon";
 import { Logo } from "./Logo";
+import { SocialLinks } from "./SocialIcons";
 
 const navItems = [
   { href: "/#catalog", label: "คอร์สติวสอบ", key: "catalog" },
   { href: "/#how-it-works", label: "ขั้นตอนการเรียน", key: "how" },
   { href: "/instructors", label: "ทีมติวเตอร์", key: "instructors" },
   { href: "/#catalog", label: "คลังข้อสอบจำลอง", key: "exams" },
+  { href: "/contact", label: "ติดต่อเรา", key: "contact" },
 ];
 
-export function SiteHeader({ active }: { active?: string }) {
+export async function SiteHeader({ active }: { active?: string }) {
+  const socials = socialLinks(await getSettings());
   return (
     <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
@@ -28,24 +31,10 @@ export function SiteHeader({ active }: { active?: string }) {
             </Link>
           ))}
         </nav>
-        <HeaderAuth />
-      </div>
-    </header>
-  );
-}
-
-export function BackHeader({ href, label }: { href: string; label: string }) {
-  return (
-    <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant">
-      <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
-        <Logo />
-        <Link
-          href={href}
-          className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-on-surface"
-        >
-          <Icon name="arrow_back" className="text-title-md" />
-          <span>{label}</span>
-        </Link>
+        <div className="flex items-center gap-gutter-lg">
+          <SocialLinks links={socials} className="hidden xl:flex" iconClass="w-[18px] h-[18px]" />
+          <HeaderAuth />
+        </div>
       </div>
     </header>
   );
