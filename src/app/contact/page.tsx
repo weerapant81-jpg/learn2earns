@@ -8,7 +8,7 @@ import { getSettings, socialLinks } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "ติดต่อเรา — Learn2earns.net",
-  description: "ติดต่อทีมงาน Learn2earns สอบถามคอร์สติวสอบ IC License และ CFP การชำระเงิน และการเข้าเรียน",
+  description: "ติดต่อทีมงาน Learn2earns สอบถามคอร์สติวสอบ IC License การชำระเงิน และการเข้าเรียน",
 };
 
 export default async function ContactPage() {

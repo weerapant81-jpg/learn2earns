@@ -16,7 +16,7 @@ export default function LoginPage() {
       </main>
       <footer className="py-gutter-md text-center border-t border-outline-variant bg-surface-container-low">
         <span className="font-body text-body-sm text-on-surface-variant">
-          © 2026 Learn2earns.net — สถาบันติวสอบ IC License &amp; CFP ออนไลน์
+          © 2026 Learn2earns.net — สถาบันติวสอบ IC License ออนไลน์
         </span>
       </footer>
     </>

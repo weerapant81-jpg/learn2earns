@@ -18,7 +18,7 @@ const steps = [
     icon: "person_add",
     tone: "text-primary",
     title: "1. สมัครสมาชิกและเลือกคอร์ส",
-    body: "ใช้อีเมลสมัครสมาชิกใน 30 วินาที แล้วเลือกคอร์ส IC หรือ CFP ที่ต้องการ",
+    body: "ใช้อีเมลสมัครสมาชิกใน 30 วินาที แล้วเลือกคอร์สติวสอบ IC License ที่ต้องการ",
   },
   {
     icon: "qr_code_2",
@@ -36,6 +36,9 @@ const steps = [
 
 export default async function Home() {
   const [courses, instructors] = await Promise.all([getCourses(), getInstructors()]);
+  // Free trial opens the first course on sale (its free-preview lessons and practice questions).
+  const trial = courses.find((c) => c.category !== "bundle") ?? courses[0];
+  const freeTrialHref = trial ? `/learn/${trial.slug}` : "/#catalog";
   return (
     <>
       <SiteHeader active="catalog" />
@@ -52,7 +55,7 @@ export default async function Home() {
                   </span>
                 </div>
                 <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
-                  สอบผ่าน IC License และ CFP ตั้งแต่ครั้งแรกอย่างมั่นใจ
+                  สอบผ่าน IC License ตั้งแต่ครั้งแรกอย่างมั่นใจ
                 </h1>
                 <p className="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
                   แพลตฟอร์มติวสอบการเงินออนไลน์ที่ออกแบบมาเพื่อคนทำงาน สมัครเรียน ชำระเงิน และเข้าห้องเรียนได้ทันที
@@ -67,7 +70,7 @@ export default async function Home() {
                     <span className="font-label text-label-lg">เลือกคอร์สติวสอบ</span>
                   </Link>
                   <Link
-                    href="/learn/cfp-module-1"
+                    href={freeTrialHref}
                     className="inline-flex items-center justify-center px-gutter-lg py-3 rounded-sm bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg"
                   >
                     ทดลองทำข้อสอบฟรี
