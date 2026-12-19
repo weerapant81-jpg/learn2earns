@@ -8,9 +8,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { getCourses, getInstructors } from "@/lib/content";
 
 const metrics = [
-  { value: "1,500+", label: "ข้อสอบเสมือนจริง", tone: "text-secondary" },
-  { value: "4,800+", label: "ผู้เรียนในระบบ", tone: "text-on-surface" },
-  { value: "10 วินาที", label: "ชำระเงินและเริ่มเรียนทันที", tone: "text-on-surface" },
+  { value: "90 วัน", label: "เรียนซ้ำกี่ครั้งก็ได้ ภายใน 90 วัน", tone: "text-secondary" },
+  { value: "1,000+", label: "ทดลองทำข้อสอบเสมือนจริงกว่า 1,000 ข้อ", tone: "text-on-surface" },
+  { value: "10 วินาที", label: "ชำระเงินและเริ่มเรียนได้ทันที", tone: "text-on-surface" },
 ];
 
 const steps = [
@@ -56,7 +56,7 @@ export default async function Home() {
                 </h1>
                 <p className="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
                   แพลตฟอร์มติวสอบการเงินออนไลน์ที่ออกแบบมาเพื่อคนทำงาน สมัครเรียน ชำระเงิน และเข้าห้องเรียนได้ทันที
-                  พร้อมคลังข้อสอบเสมือนจริงกว่า 1,500 ข้อ
+                  พร้อมคลังข้อสอบเสมือนจริงกว่า 1,000 ข้อ
                 </p>
                 <div className="flex flex-wrap items-center gap-gutter-md">
                   <Link
