@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { BackHeader } from "@/components/SiteHeader";
+import { BackHeader } from "@/components/BackHeader";
 import { createClient } from "@/lib/supabase/client";
 
 export default function NewPasswordPage() {

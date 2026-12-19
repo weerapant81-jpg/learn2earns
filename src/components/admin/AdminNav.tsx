@@ -9,6 +9,8 @@ const items = [
   { href: "/admin/courses", label: "หลักสูตรและบทเรียน", icon: "video_library" },
   { href: "/admin/instructors", label: "ทีมติวเตอร์", icon: "groups" },
   { href: "/admin/members", label: "สมาชิกและอุปกรณ์", icon: "devices" },
+  { href: "/admin/messages", label: "ข้อความติดต่อ", icon: "mail" },
+  { href: "/admin/settings", label: "ตั้งค่าเว็บไซต์", icon: "settings" },
 ];
 
 export function AdminNav() {
