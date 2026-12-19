@@ -88,10 +88,10 @@ export default async function Home() {
                   <div className="absolute -inset-3 rounded-lg bg-gradient-to-br from-primary/25 via-transparent to-tertiary/25 blur-2xl" aria-hidden />
                   <div className="relative overflow-hidden rounded-lg border border-outline-variant bg-inverse-surface shadow-xl">
                     <Image
-                      src="/images/founder-weerapan.jpg"
+                      src="/images/founder-weerapan-v2.jpg"
                       alt="วีระพันธ์ เต็มดวง, CFP ผู้ก่อตั้งและวิทยากรหลัก Learn2earns"
-                      width={814}
-                      height={1086}
+                      width={750}
+                      height={1000}
                       priority
                       sizes="(min-width: 1024px) 448px, 90vw"
                       className="w-full h-auto"
@@ -102,7 +102,7 @@ export default async function Home() {
                     </span>
                     <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-gutter-lg pb-gutter-lg pt-24 text-white">
                       <p className="font-body text-body-md text-white/90 text-pretty mb-gutter-sm">
-                        “มาเรียนกับผม แล้วไปพิชิตข้อสอบ IC License และ CFP ด้วยกันตั้งแต่ครั้งแรกครับ”
+                        “มาเรียนกับผม แล้วไปพิชิตข้อสอบ IC License ด้วยกันตั้งแต่ครั้งแรกครับ”
                       </p>
                       <p className="font-headline text-headline-sm">วีระพันธ์ เต็มดวง, CFP</p>
                       <p className="font-label text-label-lg text-white/80">นักวางแผนการเงิน</p>
