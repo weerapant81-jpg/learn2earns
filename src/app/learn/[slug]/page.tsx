@@ -277,6 +277,14 @@ function ClassroomHeader({ course, learner, lessonInfo }: { course: Course; lear
               <span className="font-label text-label-md text-on-surface hidden sm:inline">{learner}</span>
             </div>
           )}
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 rounded-sm border border-outline-variant bg-surface-container-lowest px-gutter-md py-1.5 font-label text-label-md text-on-surface hover:text-primary"
+          >
+            <Icon name="logout" className="text-title-md" />
+            <span className="hidden sm:inline">ออกจากห้องเรียน</span>
+            <span className="sr-only sm:hidden">ออกจากห้องเรียน</span>
+          </Link>
         </div>
       </div>
     </header>
