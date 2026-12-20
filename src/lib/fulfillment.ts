@@ -1,20 +1,30 @@
 import "server-only";
 import type Stripe from "stripe";
 import { getCourse } from "@/lib/content";
+import { unlockedSlugs } from "@/lib/data";
 import { grantEnrollment } from "@/lib/enrollments";
 import { getStripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/server";
 
-export type FulfillResult = "granted" | "unpaid" | "invalid";
+/**
+ * granted: access is open. pending: checkout finished but the money is not confirmed yet (async methods).
+ * unpaid: the buyer left or the session expired without paying. invalid: unknown session, wrong user or wrong course.
+ */
+export type FulfillResult = "granted" | "pending" | "unpaid" | "invalid";
 
 /**
  * Opens course access for a Checkout Session. Stripe's recommended pattern:
  * one idempotent function, called from the webhook AND from the page the buyer lands on,
  * so access opens right away even if the webhook is late. Safe to call many times.
  *
- * Pass expectedUserId from the landing page so one learner can't use another learner's session id.
+ * Pass expectedUserId from the landing page so one learner can't use another learner's session id,
+ * and expectedCourseSlug so a paid session for one course can't open a different course's classroom.
  */
-export async function fulfillCheckout(sessionId: string, expectedUserId?: string): Promise<FulfillResult> {
+export async function fulfillCheckout(
+  sessionId: string,
+  expectedUserId?: string,
+  expectedCourseSlug?: string,
+): Promise<FulfillResult> {
   let session: Stripe.Checkout.Session;
   try {
     session = await getStripe().checkout.sessions.retrieve(sessionId);
@@ -26,8 +36,11 @@ export async function fulfillCheckout(sessionId: string, expectedUserId?: string
   const course = await getCourse(session.metadata?.course_slug ?? "");
   if (!userId || !course) return "invalid";
   if (expectedUserId && expectedUserId !== userId) return "invalid";
-  // PromptPay confirms in real time, but "unpaid" can still happen if the buyer left before paying.
-  if (session.payment_status === "unpaid") return "unpaid";
+  if (expectedCourseSlug && !unlockedSlugs(course).includes(expectedCourseSlug)) return "invalid";
+  // Buyer pressed back / closed the page, or the session timed out.
+  if (session.status !== "complete") return "unpaid";
+  // Checkout finished but an async method has not confirmed the money yet; the webhook opens access later.
+  if (session.payment_status === "unpaid") return "pending";
 
   await grantEnrollment({ userId, course, stripeSessionId: session.id });
 

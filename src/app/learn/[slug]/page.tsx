@@ -38,7 +38,7 @@ export default async function ClassroomPage(props: PageProps<"/learn/[slug]">) {
   );
 }
 
-type Access = { demo: boolean; enrolled: boolean; learner: string; userId?: string };
+type Access = { demo: boolean; enrolled: boolean; learner: string; userId?: string; paymentPending?: boolean };
 
 async function getAccess(course: Course, sessionId?: string): Promise<Access> {
   if (!isSupabaseConfigured) return { demo: true, enrolled: true, learner: "พิมพ์ชนก ว. (ตัวอย่าง)" };
@@ -52,13 +52,18 @@ async function getAccess(course: Course, sessionId?: string): Promise<Access> {
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
   ]);
   let enrolled = alreadyEnrolled;
+  let paymentPending = false;
   // Just back from Stripe: open access now instead of waiting for the webhook.
   if (!enrolled && sessionId && isStripeConfigured) {
-    enrolled = (await fulfillCheckout(sessionId, user.id)) === "granted";
+    const result = await fulfillCheckout(sessionId, user.id, course.slug);
+    enrolled = result === "granted";
+    paymentPending = result === "pending";
   }
   return {
     demo: false,
     enrolled,
+    paymentPending,
+    userId: user.id,
     learner: profile.data?.full_name || user.email || "",
   };
 }
@@ -82,7 +87,7 @@ async function Classroom({ course, searchParams }: { course: Course; searchParam
   const current = lessons[Number(sp.lesson) - 1] ?? lessons[0];
   const canWatch = access.enrolled || Boolean(current.freePreview);
   const embedUrl = canWatch && current.videoId ? signedEmbedUrl(current.videoId) : null;
-  const justPaid = Boolean(sessionId) && !access.enrolled;
+  const justPaid = Boolean(access.paymentPending);
   const [files, lessonFiles] = await Promise.all([
     access.enrolled ? signedFileLinks(course.files) : (course.files ?? []),
     canWatch ? signedFileLinks(current.files) : [],

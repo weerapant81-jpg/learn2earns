@@ -49,6 +49,8 @@ export async function startCheckout(slug: string, method: string): Promise<Check
     client_reference_id: user.id,
     metadata: { user_id: user.id, course_slug: course.slug },
     // Stripe fills in {CHECKOUT_SESSION_ID}; the classroom page uses it to open access right away.
+    // Close unpaid sessions after 30 minutes (Stripe's minimum) so an old tab can't be paid twice later.
+    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
     success_url: `${env.siteUrl}/learn/${course.slug}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${env.siteUrl}/courses/${course.slug}`,
   });
