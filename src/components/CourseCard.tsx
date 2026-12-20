@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { type Course, formatBaht } from "@/lib/data";
 import { Badge } from "./Badge";
+import { Icon } from "./Icon";
 
-export function CourseCard({ course, compact = false }: { course: Course; compact?: boolean }) {
+export function CourseCard({ course, compact = false, owned = false }: { course: Course; compact?: boolean; owned?: boolean }) {
   const isBundle = course.category === "bundle";
+  // A bundle has no classroom of its own, so it keeps its normal button.
+  const enter = owned && !isBundle;
   return (
     <article className="hover-card bg-surface-container-lowest border border-outline-variant rounded overflow-hidden flex flex-col justify-between h-full">
       <div className={`p-gutter-lg flex flex-col ${compact ? "gap-gutter-sm" : "gap-gutter-md"}`}>
@@ -24,9 +27,7 @@ export function CourseCard({ course, compact = false }: { course: Course; compac
       <footer className="px-gutter-lg py-gutter-md bg-surface-container-low border-t border-outline-variant flex items-center justify-between gap-gutter-md">
         <div className="flex flex-col">
           {course.fullPrice ? (
-            <span className="font-body text-body-sm text-on-surface-variant line-through tabular-nums">
-              {formatBaht(course.fullPrice)}
-            </span>
+            <span className="font-body text-body-sm text-on-surface-variant line-through tabular-nums">{formatBaht(course.fullPrice)}</span>
           ) : (
             !compact && <span className="font-body text-body-sm text-on-surface-variant">ราคาคอร์ส</span>
           )}
@@ -34,12 +35,21 @@ export function CourseCard({ course, compact = false }: { course: Course; compac
             {formatBaht(course.price)}
           </span>
         </div>
-        <Link
-          href={`/courses/${course.slug}`}
-          className="px-gutter-md py-2.5 rounded-sm bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change font-label text-label-lg"
-        >
-          {isBundle ? "สมัครแพ็กเกจ" : "สมัครเรียน"}
-        </Link>
+        {enter ? (
+          <Link
+            href={`/learn/${course.slug}`}
+            className="inline-flex items-center gap-1 px-gutter-md py-2.5 rounded-sm bg-secondary text-on-secondary transition-colors duration-state-change font-label text-label-lg"
+          >
+            <Icon name="play_circle" className="text-title-md" filled /> เข้าห้องเรียน
+          </Link>
+        ) : (
+          <Link
+            href={`/courses/${course.slug}`}
+            className="px-gutter-md py-2.5 rounded-sm bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change font-label text-label-lg"
+          >
+            {isBundle ? "สมัครแพ็กเกจ" : "สมัครเรียน"}
+          </Link>
+        )}
       </footer>
     </article>
   );

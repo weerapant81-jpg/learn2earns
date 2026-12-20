@@ -1,11 +1,23 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { myActiveCourseSlugs } from "@/app/actions/enrollments";
 import { type Category, type Course, categoryFilters } from "@/lib/data";
 import { CourseCard } from "./CourseCard";
 
 export function CourseCatalog({ courses, intro }: { courses: Course[]; intro?: ReactNode }) {
   const [filter, setFilter] = useState<"all" | Category>("all");
+  // Courses this member already owns show "เข้าห้องเรียน". Fetched after load so the page itself stays cacheable.
+  const [owned, setOwned] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    myActiveCourseSlugs()
+      .then((slugs) => alive && setOwned(slugs))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
   const visible = courses.filter((c) => filter === "all" || c.category === filter);
   // Only offer tabs for categories that have courses on sale; no tabs at all when there is just one.
   const tabs = categoryFilters.filter((f) => f.id === "all" || courses.some((c) => c.category === f.id));
@@ -49,7 +61,7 @@ export function CourseCatalog({ courses, intro }: { courses: Course[]; intro?: R
       {intro}
       <div id="course-list" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch scroll-mt-20">
         {visible.map((course) => (
-          <CourseCard key={course.slug} course={course} />
+          <CourseCard key={course.slug} course={course} owned={owned.includes(course.slug)} />
         ))}
       </div>
     </section>
